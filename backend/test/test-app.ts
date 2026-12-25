@@ -1,0 +1,24 @@
+import { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { getDrizzleToken } from '@nestjs/drizzle';
+import { sql } from 'drizzle-orm';
+import { App } from 'supertest/types.js';
+import { AppModule } from '../src/app.module.js';
+import { configureApp } from '../src/app.setup.js';
+import type { Database } from '../src/database/database.js';
+
+/** Boots the real app on an emptied test database. */
+export async function createTestApp() {
+  const moduleRef = await Test.createTestingModule({
+    imports: [AppModule],
+  }).compile();
+
+  const app: INestApplication<App> = moduleRef.createNestApplication();
+  configureApp(app);
+  await app.init();
+
+  const db = app.get<Database>(getDrizzleToken());
+  await db.execute(sql`truncate transactions, accounts, categories`);
+
+  return { app, db };
+}

@@ -1,3 +1,4 @@
 # Network HAR file
 *.har
 .env
+node_modules/

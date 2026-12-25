@@ -1,0 +1,10 @@
+packages:
+  - backend
+  - packages/*
+
+allowBuilds:
+  '@scarf/scarf': false
+  cpu-features: false
+  drizzle-kit: false
+  protobufjs: false
+  ssh2: false

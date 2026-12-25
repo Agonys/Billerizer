@@ -1,0 +1,79 @@
+import { IsOptional, IsUUID, Matches } from 'class-validator';
+import {
+  IsCalendarDate,
+  IsMoney,
+  IsOmittable,
+  IsTrimmedString,
+} from '../common/validation.js';
+
+// A movement of zero is always a mistake.
+const HAS_NON_ZERO_DIGIT = /[1-9]/;
+
+export class CreateTransactionDto {
+  @IsUUID()
+  accountId: string;
+
+  @IsOptional()
+  @IsUUID()
+  categoryId?: string | null;
+
+  @IsTrimmedString(1, 200)
+  title: string;
+
+  @IsOptional()
+  @IsTrimmedString(0, 1000)
+  description?: string | null;
+
+  @IsMoney()
+  @Matches(HAS_NON_ZERO_DIGIT, { message: 'amount must not be zero' })
+  amount: string;
+
+  @IsCalendarDate()
+  bookedOn: string;
+}
+
+export class UpdateTransactionDto {
+  @IsOmittable()
+  @IsUUID()
+  accountId?: string;
+
+  /** null removes the category. */
+  @IsOptional()
+  @IsUUID()
+  categoryId?: string | null;
+
+  @IsOmittable()
+  @IsTrimmedString(1, 200)
+  title?: string;
+
+  @IsOptional()
+  @IsTrimmedString(0, 1000)
+  description?: string | null;
+
+  @IsOmittable()
+  @IsMoney()
+  @Matches(HAS_NON_ZERO_DIGIT, { message: 'amount must not be zero' })
+  amount?: string;
+
+  @IsOmittable()
+  @IsCalendarDate()
+  bookedOn?: string;
+}
+
+export class TransactionResponse {
+  id: string;
+  accountId: string;
+  categoryId: string | null;
+  title: string;
+  description: string | null;
+  amount: string;
+  bookedOn: string;
+  createdAt: Date;
+}
+
+export class TransactionPageResponse {
+  items: TransactionResponse[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
