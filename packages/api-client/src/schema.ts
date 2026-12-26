@@ -148,6 +148,38 @@ export interface paths {
         patch: operations["TransactionsController_update"];
         trace?: never;
     };
+    "/api/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ImportsController_findPage"];
+        put?: never;
+        post: operations["ImportsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/imports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["ImportsController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -203,6 +235,8 @@ export interface components {
             color?: "red" | "orange" | "amber" | "green" | "teal" | "blue" | "violet" | "pink" | "slate";
         };
         TransactionResponse: {
+            /** @enum {string} */
+            source: "manual" | "import";
             id: string;
             accountId: string;
             categoryId: string | null;
@@ -210,6 +244,7 @@ export interface components {
             description: string | null;
             amount: string;
             bookedOn: string;
+            importBatchId: string | null;
             /** Format: date-time */
             createdAt: string;
         };
@@ -244,6 +279,23 @@ export interface components {
             description?: string | null;
             amount?: string;
             bookedOn?: string;
+        };
+        ImportResponse: {
+            id: string;
+            accountId: string;
+            bankSchema: string;
+            fileName: string;
+            /** Format: date-time */
+            importedAt: string;
+            importedCount: number;
+            duplicateCount: number;
+            skippedCount: number;
+        };
+        ImportPageResponse: {
+            items: components["schemas"]["ImportResponse"][];
+            total: number;
+            page: number;
+            pageSize: number;
         };
     };
     responses: never;
@@ -623,6 +675,77 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TransactionResponse"];
                 };
+            };
+        };
+    };
+    ImportsController_findPage: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportPageResponse"];
+                };
+            };
+        };
+    };
+    ImportsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                    /** Format: uuid */
+                    accountId?: string;
+                    /** @example 1234.56 */
+                    currentBalance?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportResponse"];
+                };
+            };
+        };
+    };
+    ImportsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

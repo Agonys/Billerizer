@@ -1,0 +1,67 @@
+{
+  "log": {
+    "entries": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://system.aliorbank.pl/ib/app.js"
+        },
+        "response": {
+          "status": 200,
+          "content": {
+            "mimeType": "text/javascript",
+            "text": "// code"
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "OPTIONS",
+          "url": "https://system.aliorbank.pl/ib/api/transactions/fetch"
+        },
+        "response": {
+          "status": 200,
+          "content": {}
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "url": "https://example.com/ib/api/transactions/fetch"
+        },
+        "response": {
+          "status": 200,
+          "content": {
+            "text": "{}"
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "url": "https://system.aliorbank.pl/ib/api/transactions/fetch"
+        },
+        "response": {
+          "content": {
+            "mimeType": "application/json",
+            "encoding": null,
+            "text": "{\"transactions\": [{\"id\": \"1000000000001#00_00000000000000000000000000_0000000000000001#00000000000000000000000000#20260320\", \"transactionDate\": \"2026-03-20\", \"transactionName\": \"Example Employer\", \"transactionDescription\": \"przelew krajowy\", \"transactionCategory\": \"CREDIT\", \"transactionStatus\": \"BOOKED\", \"amountCurrency\": {\"value\": \"5000.00\", \"currency\": \"PLN\", \"directionSign\": \"+\"}, \"originalAmountCurrency\": {\"value\": \"5000.00\", \"currency\": \"PLN\", \"directionSign\": \"+\"}, \"bookingBalance\": {\"value\": \"1000.00\", \"currency\": \"PLN\"}, \"iconCode\": \"card\"}, {\"id\": \"1000000000002#00_00000000000000000000000000_0000000000000002#00000000000000000000000000#20260318\", \"transactionDate\": \"2026-03-18\", \"transactionName\": \"Sample Cafe, Testville\", \"transactionDescription\": \"transakcja kartą debetową\", \"transactionCategory\": \"DEBIT\", \"transactionStatus\": \"BOOKED\", \"amountCurrency\": {\"value\": \"12.50\", \"currency\": \"PLN\", \"directionSign\": \"-\"}, \"originalAmountCurrency\": {\"value\": \"12.50\", \"currency\": \"PLN\", \"directionSign\": \"-\"}, \"bookingBalance\": {\"value\": \"1000.00\", \"currency\": \"PLN\"}, \"iconCode\": \"card\"}, {\"id\": \"1000000000003#00_00000000000000000000000000_0000000000000003#00000000000000000000000000#20260318\", \"transactionDate\": \"2026-03-18\", \"transactionName\": \"Sample Cafe, Testville\", \"transactionDescription\": \"transakcja kartą debetową\", \"transactionCategory\": \"DEBIT\", \"transactionStatus\": \"BOOKED\", \"amountCurrency\": {\"value\": \"12.50\", \"currency\": \"PLN\", \"directionSign\": \"-\"}, \"originalAmountCurrency\": {\"value\": \"12.50\", \"currency\": \"PLN\", \"directionSign\": \"-\"}, \"bookingBalance\": {\"value\": \"1000.00\", \"currency\": \"PLN\"}, \"iconCode\": \"card\"}], \"canContinue\": true}"
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "url": "https://system.aliorbank.pl/ib/api/transactions/fetch"
+        },
+        "response": {
+          "content": {
+            "mimeType": "application/json",
+            "encoding": null,
+            "text": "{\"transactions\": [{\"id\": \"1000000000002#00_00000000000000000000000000_0000000000000002#00000000000000000000000000#20260318\", \"transactionDate\": \"2026-03-18\", \"transactionName\": \"Sample Cafe, Testville\", \"transactionDescription\": \"transakcja kartą debetową\", \"transactionCategory\": \"DEBIT\", \"transactionStatus\": \"BOOKED\", \"amountCurrency\": {\"value\": \"12.50\", \"currency\": \"PLN\", \"directionSign\": \"-\"}, \"originalAmountCurrency\": {\"value\": \"12.50\", \"currency\": \"PLN\", \"directionSign\": \"-\"}, \"bookingBalance\": {\"value\": \"1000.00\", \"currency\": \"PLN\"}, \"iconCode\": \"card\"}, {\"id\": \"1000000000003#00_00000000000000000000000000_0000000000000003#00000000000000000000000000#20260318\", \"transactionDate\": \"2026-03-18\", \"transactionName\": \"Sample Cafe, Testville\", \"transactionDescription\": \"transakcja kartą debetową\", \"transactionCategory\": \"DEBIT\", \"transactionStatus\": \"BOOKED\", \"amountCurrency\": {\"value\": \"12.50\", \"currency\": \"PLN\", \"directionSign\": \"-\"}, \"originalAmountCurrency\": {\"value\": \"12.50\", \"currency\": \"PLN\", \"directionSign\": \"-\"}, \"bookingBalance\": {\"value\": \"1000.00\", \"currency\": \"PLN\"}, \"iconCode\": \"card\"}, {\"id\": \"1000000000004#00_00000000000000000000000000_0000000000000004#00000000000000000000000000#20260315\", \"transactionDate\": \"2026-03-15\", \"transactionName\": \"Imaginary Store\", \"transactionDescription\": \"transakcja kartą debetową\", \"transactionCategory\": \"DEBIT\", \"transactionStatus\": \"BOOKED\", \"amountCurrency\": {\"value\": \"41.00\", \"currency\": \"PLN\", \"directionSign\": \"-\"}, \"originalAmountCurrency\": {\"value\": \"10.00\", \"currency\": \"USD\", \"directionSign\": \"-\"}, \"bookingBalance\": {\"value\": \"1000.00\", \"currency\": \"PLN\"}, \"iconCode\": \"card\"}, {\"id\": \"1000000000005#00_00000000000000000000000000_0000000000000005#00000000000000000000000000#20260314\", \"transactionDate\": \"2026-03-14\", \"transactionName\": \"Not Yet Booked\", \"transactionDescription\": \"transakcja kartą debetową\", \"transactionCategory\": \"DEBIT\", \"transactionStatus\": \"PENDING\", \"amountCurrency\": {\"value\": \"7.00\", \"currency\": \"PLN\", \"directionSign\": \"-\"}, \"originalAmountCurrency\": {\"value\": \"7.00\", \"currency\": \"PLN\", \"directionSign\": \"-\"}, \"bookingBalance\": {\"value\": \"1000.00\", \"currency\": \"PLN\"}, \"iconCode\": \"card\"}, {\"id\": \"1000000000006#00_00000000000000000000000000_0000000000000006#00000000000000000000000000#20260201\", \"transactionDate\": \"2026-02-01\", \"transactionName\": \"Invented Landlord\", \"transactionDescription\": \"przelew krajowy (zlecenie stałe)\", \"transactionCategory\": \"DEBIT\", \"transactionStatus\": \"BOOKED\", \"amountCurrency\": {\"value\": \"1500.00\", \"currency\": \"PLN\", \"directionSign\": \"-\"}, \"originalAmountCurrency\": {\"value\": \"1500.00\", \"currency\": \"PLN\", \"directionSign\": \"-\"}, \"bookingBalance\": {\"value\": \"1000.00\", \"currency\": \"PLN\"}, \"iconCode\": \"card\"}], \"canContinue\": true}"
+          }
+        }
+      }
+    ]
+  }
+}

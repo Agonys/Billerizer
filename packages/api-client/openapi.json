@@ -570,6 +570,118 @@
           "Transactions"
         ]
       }
+    },
+    "/api/imports": {
+      "post": {
+        "operationId": "ImportsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "accountId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "currentBalance": {
+                    "type": "string",
+                    "example": "1234.56"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Imports"
+        ]
+      },
+      "get": {
+        "operationId": "ImportsController_findPage",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPageResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Imports"
+        ]
+      }
+    },
+    "/api/imports/{id}": {
+      "delete": {
+        "operationId": "ImportsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Imports"
+        ]
+      }
     }
   },
   "info": {
@@ -784,6 +896,13 @@
       "TransactionResponse": {
         "type": "object",
         "properties": {
+          "source": {
+            "enum": [
+              "manual",
+              "import"
+            ],
+            "type": "string"
+          },
           "id": {
             "type": "string"
           },
@@ -807,12 +926,17 @@
           "bookedOn": {
             "type": "string"
           },
+          "importBatchId": {
+            "type": "string",
+            "nullable": true
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
           }
         },
         "required": [
+          "source",
           "id",
           "accountId",
           "categoryId",
@@ -820,6 +944,7 @@
           "description",
           "amount",
           "bookedOn",
+          "importBatchId",
           "createdAt"
         ]
       },
@@ -930,6 +1055,72 @@
             "type": "string"
           }
         }
+      },
+      "ImportResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "string"
+          },
+          "bankSchema": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "importedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "importedCount": {
+            "type": "number"
+          },
+          "duplicateCount": {
+            "type": "number"
+          },
+          "skippedCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "accountId",
+          "bankSchema",
+          "fileName",
+          "importedAt",
+          "importedCount",
+          "duplicateCount",
+          "skippedCount"
+        ]
+      },
+      "ImportPageResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportResponse"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
       }
     }
   }

@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsObject,
@@ -13,6 +14,10 @@ import {
   IsOmittable,
   IsTrimmedString,
 } from '../common/validation.js';
+import {
+  TRANSACTION_SOURCES,
+  type TransactionSource,
+} from '../database/schema/transaction.js';
 
 // A movement of zero is always a mistake.
 const HAS_NON_ZERO_DIGIT = /[1-9]/;
@@ -85,6 +90,10 @@ export class TransactionResponse {
   description: string | null;
   amount: string;
   bookedOn: string;
+  @ApiProperty({ enum: TRANSACTION_SOURCES })
+  source: TransactionSource;
+  /** The import that added it. */
+  importBatchId: string | null;
   createdAt: Date;
 }
 

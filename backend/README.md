@@ -69,6 +69,45 @@ balance is calculated backwards from the current one.
 A transaction dated before its account's start date moves the start date back and adjusts the
 opening balance, so that today's balance stays the same.
 
+### Importing from your bank
+
+Alior Bank is supported. On its website, open the account's history with the developer tools on the
+Network tab, scroll or page as far back as you want, and save the log as HAR **with content**.
+The file holds your session's cookies and tokens: keep it out of the repository and delete it
+afterwards. The API reads it in memory and stores only the transactions.
+
+To upload it, run this in the console on `/api/docs` and pick the file:
+
+```js
+const input = Object.assign(document.createElement('input'), {
+  type: 'file',
+  accept: '.har',
+});
+input.onchange = async () => {
+  const [account] = await (await fetch('/api/accounts')).json();
+  const form = new FormData();
+  form.append('file', input.files[0]);
+  if (account) form.append('accountId', account.id);
+  else
+    form.append(
+      'currentBalance',
+      prompt('Balance of this account today, such as 1234.56'),
+    );
+  const response = await fetch('/api/imports', { method: 'POST', body: form });
+  console.log(response.status, await response.json());
+};
+input.click();
+```
+
+It takes your first account by name; with several, set `accountId` yourself. `GET /api/imports` lists
+past imports, and `DELETE /api/imports/:id` undoes one.
+
+- Importing an operation again adds nothing to that account, unless you deleted it in between.
+- A file that reaches back before the account's start date moves the start and keeps today's
+  balance. Otherwise the new transactions change the balance.
+- One bank account per file, in the account's currency. Operations that are not booked yet are left
+  out; import them once they are.
+
 ### Your data
 
 Accounts, categories and transactions belong to the user who created them; nobody else can see or

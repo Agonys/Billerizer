@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, asc, eq, gt, sql } from 'drizzle-orm';
+import { transactions } from '../database/schema/transaction.js';
 import type { Database, DatabaseTransaction } from '../database/database.js';
 import { accounts } from '../database/schema/account.js';
 import {
@@ -74,12 +75,7 @@ export class AccountsService {
     { currency, currentBalance, openingDate }: DefaultAccountDto,
     first: { amount: string; bookedOn: string },
   ): Promise<string> {
-    if (await db.$count(accounts, eq(accounts.userId, userId))) {
-      throw new BadRequestException(
-        'You already have an account: send accountId instead',
-      );
-    }
-
+    await this.assertHasNoAccount(db, userId);
     const [account] = await db
       .insert(accounts)
       .values({
@@ -117,6 +113,91 @@ export class AccountsService {
       .where(and(owned(userId, id), gt(accounts.openingDate, bookedOn)));
   }
 
+  /**
+   * Creates the account for a user's first import, as of the day the balance
+   * was given. The import then moves its start back like any other.
+   */
+  async createForImport(
+    db: DatabaseTransaction,
+    userId: string,
+    account: { currency: string; openingBalance: string; openingDate: string },
+  ) {
+    await this.assertHasNoAccount(db, userId);
+
+    const [created] = await db
+      .insert(accounts)
+      .values({ userId, name: DEFAULT_NAME, ...account })
+      .returning(columns);
+    return created;
+  }
+
+  /** The account, locked so that nothing else imports into it meanwhile. */
+  async lock(db: DatabaseTransaction, userId: string, id: string) {
+    const [account] = await db
+      .select(columns)
+      .from(accounts)
+      .where(owned(userId, id))
+      .for('update');
+    // The id comes in a request body, like in assertOwned.
+    if (!account) {
+      throw new BadRequestException('A referenced record does not exist');
+    }
+    return account;
+  }
+
+  /**
+   * Moves the start of an account for a whole batch of new transactions. The
+   * opening balance absorbs their sum, so today's balance stays the same.
+   */
+  async absorb(
+    db: DatabaseTransaction,
+    userId: string,
+    id: string,
+    { openingDate, amount }: { openingDate: string; amount: string },
+  ): Promise<void> {
+    await db
+      .update(accounts)
+      .set({
+        openingDate,
+        openingBalance: sql`${accounts.openingBalance} - ${amount}`,
+      })
+      .where(owned(userId, id));
+  }
+
+  /**
+   * Takes back `absorb`, after its transactions are gone. The start date is
+   * restored only if nothing changed it since, and never to a day after a
+   * transaction that is still there.
+   */
+  async release(
+    db: DatabaseTransaction,
+    userId: string,
+    id: string,
+    batch: {
+      amount: string;
+      openingDate: string;
+      previousOpeningDate: string;
+    },
+  ): Promise<void> {
+    const oldestLeft = db
+      .select({ bookedOn: sql`min(${transactions.bookedOn})` })
+      .from(transactions)
+      .where(
+        and(eq(transactions.accountId, id), eq(transactions.userId, userId)),
+      );
+
+    await db
+      .update(accounts)
+      .set({
+        openingBalance: sql`${accounts.openingBalance} + ${batch.amount}`,
+        // least() ignores the null of an account without transactions.
+        openingDate: sql`case when ${accounts.openingDate} = ${batch.openingDate}
+          then least(${batch.previousOpeningDate}::date, (${oldestLeft}))
+          else ${accounts.openingDate} end`,
+      })
+      .where(owned(userId, id));
+  }
+
   async update(
     userId: string,
     id: string,
@@ -133,5 +214,16 @@ export class AccountsService {
       .returning(columns);
     if (!account) throw new NotFoundException('Account not found');
     return account;
+  }
+
+  private async assertHasNoAccount(
+    db: DatabaseTransaction,
+    userId: string,
+  ): Promise<void> {
+    if (await db.$count(accounts, eq(accounts.userId, userId))) {
+      throw new BadRequestException(
+        'You already have an account: send accountId instead',
+      );
+    }
   }
 }

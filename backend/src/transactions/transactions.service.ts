@@ -26,6 +26,8 @@ const columns = {
   description: transactions.description,
   amount: transactions.amount,
   bookedOn: transactions.bookedOn,
+  source: transactions.source,
+  importBatchId: transactions.importBatchId,
   createdAt: transactions.createdAt,
 };
 
