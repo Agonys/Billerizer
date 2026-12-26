@@ -1,7 +1,17 @@
-import { Controller, Get, HttpCode, Post, Req, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Patch,
+  Post,
+  Req,
+  Res,
+} from '@nestjs/common';
 import { ApiExcludeEndpoint } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
-import { MeResponse, SignInResponse } from './auth.dto.js';
+import { CurrentUserId } from '../common/current-user.decorator.js';
+import { MeResponse, SignInResponse, UpdateMeDto } from './auth.dto.js';
 import { AuthService } from './auth.service.js';
 import { Public } from './public.decorator.js';
 import type { SignedInRequest } from './session.guard.js';
@@ -53,5 +63,13 @@ export class AuthController {
       displayName: user.name,
       avatarUrl: user.image ?? null,
     };
+  }
+
+  @Patch('me')
+  updateMe(
+    @CurrentUserId() userId: string,
+    @Body() dto: UpdateMeDto,
+  ): Promise<MeResponse> {
+    return this.auth.updateProfile(userId, dto);
   }
 }

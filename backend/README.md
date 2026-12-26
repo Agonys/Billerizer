@@ -53,6 +53,13 @@ fetch('/api/auth/sign-in', { method: 'POST' })
 Google sends you back to `/api/auth/me`, and the docs page can then call the other endpoints. To
 sign out: `fetch('/api/auth/sign-out', { method: 'POST' })`.
 
+### Your profile
+
+`GET /api/auth/me` returns your profile. The only thing you can change is the display name, with
+`PATCH /api/auth/me` and `{ "displayName": "..." }` (1 to 40 characters). It is copied from Google
+at the first sign-in, cut off after 40 characters, and later sign-ins leave it alone. The avatar is
+your Google picture, refreshed at every sign-in. Email and Google account can't be changed.
+
 ### Accounts and balances
 
 Signing up creates no account. The first transaction can bring one along, named "Main": send

@@ -8,6 +8,7 @@ import { userIdentities } from '../src/database/schema/user-identity.js';
 import { users } from '../src/database/schema/user.js';
 import {
   ADA,
+  GRACE,
   openBrowser,
   ORIGIN,
   returnFromGoogle,
@@ -104,11 +105,116 @@ describe('Sign-in (e2e)', () => {
       .expect(401);
   });
 
+  it('changes the display name', async () => {
+    const browser = await signIn(app);
+    const { body: me } = await browser.get('/api/auth/me').expect(200);
+
+    const renamed = await browser
+      .patch('/api/auth/me')
+      .send({ displayName: '  Countess  ' })
+      .expect(200);
+
+    expect(renamed.body).toEqual({ ...me, displayName: 'Countess' });
+    await browser.get('/api/auth/me').expect(200, renamed.body);
+  });
+
+  it('keeps the chosen name and email on the next sign-in', async () => {
+    const browser = await signIn(app);
+    const { body: me } = await browser
+      .patch('/api/auth/me')
+      .send({ displayName: 'Countess' })
+      .expect(200);
+
+    const again = await signIn(app, {
+      ...ADA,
+      name: 'Ada King',
+      email: GRACE.email,
+    });
+
+    await again.get('/api/auth/me').expect(200, me);
+  });
+
+  it('takes the avatar from Google on every sign-in', async () => {
+    await signIn(app);
+    const picture = 'https://example.com/new.png';
+
+    const again = await signIn(app, { ...ADA, picture });
+
+    const { body } = await again.get('/api/auth/me').expect(200);
+    expect(body.avatarUrl).toBe(picture);
+  });
+
+  it('restores an avatar that is missing in the database', async () => {
+    const browser = await signIn(app);
+    await db.update(users).set({ avatarUrl: null });
+
+    await signIn(app);
+
+    const { body } = await browser.get('/api/auth/me').expect(200);
+    expect(body.avatarUrl).toBe(ADA.picture);
+  });
+
+  it('shortens a Google name that is too long', async () => {
+    // The emoji is two UTF-16 units and must not be cut in half.
+    const start = `${'a'.repeat(39)}\u{1F600}`;
+
+    await db.delete(users); // Only a first sign-in takes Google's name.
+
+    const browser = await signIn(app, { ...ADA, name: `${start} and more` });
+
+    const { body } = await browser.get('/api/auth/me').expect(200);
+    expect(body.displayName).toBe(start);
+    await browser
+      .patch('/api/auth/me')
+      .send({ displayName: start })
+      .expect(200);
+  });
+
+  it('changes only the profile of the signed-in user', async () => {
+    const ada = await signIn(app);
+    const grace = await signIn(app, GRACE);
+    const { body: before } = await grace.get('/api/auth/me').expect(200);
+
+    await ada
+      .patch('/api/auth/me')
+      .send({ displayName: 'Countess' })
+      .expect(200);
+
+    await grace.get('/api/auth/me').expect(200, before);
+  });
+
+  it('rejects an invalid profile change', async () => {
+    const browser = await signIn(app);
+    const { body: before } = await browser.get('/api/auth/me').expect(200);
+
+    for (const change of [
+      {},
+      { displayName: '   ' },
+      { displayName: null },
+      { displayName: 'a'.repeat(41) },
+      { displayName: 42 },
+      { displayName: 'Countess', avatarUrl: 'https://example.com/a.png' },
+      { displayName: 'Countess', avatarUrl: null },
+      { displayName: 'Countess', email: 'other@example.com' },
+      { displayName: 'Countess', googleId: 'google-other' },
+      { displayName: 'Countess', id: GRACE.sub },
+    ]) {
+      await browser.patch('/api/auth/me').send(change).expect(400);
+    }
+
+    await browser.get('/api/auth/me').expect(200, before);
+  });
+
   it('answers 401 without a session', async () => {
     await anonymous().get('/api/auth/me').expect(401);
     await anonymous().get('/api/accounts').expect(401);
     await anonymous().get('/api/categories').expect(401);
     await anonymous().get('/api/transactions').expect(401);
+    await anonymous()
+      .patch('/api/auth/me')
+      .set('Origin', ORIGIN)
+      .send({ displayName: 'Nobody' })
+      .expect(401);
     await anonymous()
       .post('/api/categories')
       .set('Origin', ORIGIN)
@@ -184,6 +290,11 @@ describe('Sign-in (e2e)', () => {
       .set('Origin', 'http://localhost:4000')
       .expect(403);
     await anonymous().post('/api/auth/sign-in').expect(403);
+    await browser
+      .patch('/api/auth/me')
+      .set('Origin', 'https://evil.example')
+      .send({ displayName: 'Mallory' })
+      .expect(403);
 
     await browser.get('/api/auth/me').expect(200);
   });

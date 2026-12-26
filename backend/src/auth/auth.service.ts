@@ -5,9 +5,14 @@ import {
   InternalServerErrorException,
   UnauthorizedException,
 } from '@nestjs/common';
+import { InjectDrizzle } from '@nestjs/drizzle';
 import { fromNodeHeaders } from 'better-auth/node';
+import { eq } from 'drizzle-orm';
 import type { IncomingHttpHeaders } from 'node:http';
+import type { Database } from '../database/database.js';
+import { users } from '../database/schema/user.js';
 import { EMAIL_NOT_ALLOWED } from './allowed-emails.js';
+import type { MeResponse, UpdateMeDto } from './auth.dto.js';
 import { AUTH, AUTH_PATH } from './auth.js';
 import type { Auth } from './auth.js';
 
@@ -16,7 +21,24 @@ const SIGNED_IN_PATH = `${AUTH_PATH}/me`;
 
 @Injectable()
 export class AuthService {
-  constructor(@Inject(AUTH) private readonly auth: Auth) {}
+  constructor(
+    @Inject(AUTH) private readonly auth: Auth,
+    @InjectDrizzle() private readonly db: Database,
+  ) {}
+
+  async updateProfile(userId: string, dto: UpdateMeDto): Promise<MeResponse> {
+    const [user] = await this.db
+      .update(users)
+      .set({ displayName: dto.displayName, updatedAt: new Date() })
+      .where(eq(users.id, userId))
+      .returning({
+        id: users.id,
+        email: users.email,
+        displayName: users.displayName,
+        avatarUrl: users.avatarUrl,
+      });
+    return user;
+  }
 
   async startSignIn(requestHeaders: IncomingHttpHeaders) {
     const { headers, response } = await this.auth.api.signInSocial({

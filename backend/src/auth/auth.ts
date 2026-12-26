@@ -7,6 +7,7 @@ import { userIdentities } from '../database/schema/user-identity.js';
 import { users } from '../database/schema/user.js';
 import { verifications } from '../database/schema/verification.js';
 import { EMAIL_NOT_ALLOWED, isAllowed } from './allowed-emails.js';
+import { MAX_DISPLAY_NAME_LENGTH } from './auth.dto.js';
 import type { AuthSettings } from './auth.settings.js';
 
 export const AUTH = Symbol('AUTH');
@@ -14,6 +15,11 @@ export const AUTH_PATH = '/api/auth';
 
 // We only need to know who signed in, never to call Google for the user.
 const NO_TOKENS = { accessToken: null, refreshToken: null, idToken: null };
+
+// A longer Google name is cut off rather than refused. Array.from keeps emoji
+// whole and counts like the validation of a changed name.
+const shortenName = (name: string) =>
+  Array.from(name.trim()).slice(0, MAX_DISPLAY_NAME_LENGTH).join('').trim();
 
 /**
  * The Better Auth instance. Its own HTTP routes are not mounted: only what
@@ -37,7 +43,14 @@ export function createAuth(db: Database, settings: AuthSettings) {
       google: {
         clientId: settings.googleClientId,
         clientSecret: settings.googleClientSecret,
-        mapProfileToUser: (profile) => ({ googleId: profile.sub }),
+        mapProfileToUser: (profile) => ({
+          googleId: profile.sub,
+          name: shortenName(profile.name),
+          image: profile.picture ?? null,
+        }),
+        // Keeps the avatar equal to the Google picture. What must stay as it
+        // is gets removed again in databaseHooks.
+        overrideUserInfoOnSignIn: true,
       },
     },
     emailAndPassword: { enabled: false },
@@ -58,6 +71,14 @@ export function createAuth(db: Database, settings: AuthSettings) {
       updateAccountOnSignIn: false,
     },
     databaseHooks: {
+      user: {
+        update: {
+          // A sign-in must not replace the name the user chose, or the email.
+          before: async () => ({
+            data: { name: undefined, email: undefined },
+          }),
+        },
+      },
       account: {
         create: {
           before: async (account) => ({ data: { ...account, ...NO_TOKENS } }),
