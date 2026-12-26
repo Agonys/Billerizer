@@ -10,6 +10,7 @@ export default async function setup() {
   process.env.AUTH_SECRET = randomBytes(32).toString('base64');
   process.env.GOOGLE_CLIENT_ID = 'test-client-id';
   process.env.GOOGLE_CLIENT_SECRET = 'test-client-secret';
+  process.env.ALLOWED_EMAILS = ' Ada@Example.com , grace@example.com ';
 
   const container = await new PostgreSqlContainer('postgres:17').start();
   process.env.DATABASE_URL = container.getConnectionUri();

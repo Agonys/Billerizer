@@ -6,6 +6,7 @@ import { sessions } from '../database/schema/session.js';
 import { userIdentities } from '../database/schema/user-identity.js';
 import { users } from '../database/schema/user.js';
 import { verifications } from '../database/schema/verification.js';
+import { EMAIL_NOT_ALLOWED, isAllowed } from './allowed-emails.js';
 import type { AuthSettings } from './auth.settings.js';
 
 export const AUTH = Symbol('AUTH');
@@ -43,6 +44,12 @@ export function createAuth(db: Database, settings: AuthSettings) {
     user: {
       fields: { name: 'displayName', image: 'avatarUrl' },
       additionalFields: { googleId: { type: 'string', required: true } },
+      // Runs before a user is created and on every later sign-in, with what
+      // Google says now. A refusal leaves no user or session behind.
+      validateUserInfo: ({ user }) =>
+        isAllowed(user, settings.allowedEmails)
+          ? undefined
+          : { error: EMAIL_NOT_ALLOWED },
     },
     account: {
       // One user is one Google account: a second one with the same email is

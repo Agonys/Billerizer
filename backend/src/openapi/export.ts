@@ -13,6 +13,7 @@ process.env.APP_URL ||= 'http://localhost:3000';
 process.env.AUTH_SECRET ||= randomBytes(32).toString('base64');
 process.env.GOOGLE_CLIENT_ID ||= 'unused';
 process.env.GOOGLE_CLIENT_SECRET ||= 'unused';
+process.env.ALLOWED_EMAILS ||= 'unused@example.com';
 
 // Imported after the lines above, because the module reads the environment.
 const { AppModule } = await import('../app.module.js');

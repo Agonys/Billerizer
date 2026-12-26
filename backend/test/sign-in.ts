@@ -9,6 +9,8 @@ export interface GoogleProfile {
   email: string;
   name: string;
   picture: string;
+  /** Google's claim, true unless a test says otherwise. */
+  email_verified?: boolean;
 }
 
 export const ADA: GoogleProfile = {
@@ -35,7 +37,7 @@ function answerAsGoogle(profile: GoogleProfile) {
     Buffer.from(JSON.stringify(value)).toString('base64url');
   const idToken = [
     encode({ alg: 'RS256' }),
-    encode({ ...profile, email_verified: true }),
+    encode({ email_verified: true, ...profile }),
     'signature',
   ].join('.');
 

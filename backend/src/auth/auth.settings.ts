@@ -1,4 +1,5 @@
 import { ConfigService } from '@nestjs/config';
+import { parseAllowedEmails } from './allowed-emails.js';
 
 export interface AuthSettings {
   /** Where the browser reaches the app, such as http://localhost:3000. */
@@ -6,6 +7,8 @@ export interface AuthSettings {
   secret: string;
   googleClientId: string;
   googleClientSecret: string;
+  /** Lower-case addresses of the people who may sign in. */
+  allowedEmails: ReadonlySet<string>;
 }
 
 const MIN_SECRET_LENGTH = 32;
@@ -30,5 +33,6 @@ export function readAuthSettings(config: ConfigService): AuthSettings {
     secret,
     googleClientId: read('GOOGLE_CLIENT_ID'),
     googleClientSecret: read('GOOGLE_CLIENT_SECRET'),
+    allowedEmails: parseAllowedEmails(read('ALLOWED_EMAILS')),
   };
 }

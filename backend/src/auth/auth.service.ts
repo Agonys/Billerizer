@@ -1,4 +1,5 @@
 import {
+  ForbiddenException,
   Inject,
   Injectable,
   InternalServerErrorException,
@@ -6,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { fromNodeHeaders } from 'better-auth/node';
 import type { IncomingHttpHeaders } from 'node:http';
+import { EMAIL_NOT_ALLOWED } from './allowed-emails.js';
 import { AUTH, AUTH_PATH } from './auth.js';
 import type { Auth } from './auth.js';
 
@@ -45,6 +47,9 @@ export class AuthService {
     const location = response.headers.get('location');
     const target = location ? new URL(location, baseURL) : undefined;
     const error = target?.searchParams.get('error');
+    if (error === EMAIL_NOT_ALLOWED) {
+      throw new ForbiddenException('This email may not sign in');
+    }
     if (!target || error) {
       throw new UnauthorizedException(
         `Sign-in failed: ${error ?? response.status}`,

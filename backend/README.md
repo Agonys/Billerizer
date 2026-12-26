@@ -24,10 +24,23 @@ OAuth client:
 3. Create a client of type **Web application** with:
    - Authorised JavaScript origin: `http://localhost:3000`
    - Authorised redirect URI: `http://localhost:3000/api/auth/callback/google`
-4. Put the client ID and secret into `.env`, and set `AUTH_SECRET`.
+4. Put the client ID and secret into `.env`, and set `AUTH_SECRET` and `ALLOWED_EMAILS`.
 
-`APP_URL`, `AUTH_SECRET`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are required to start. With
-made-up Google values the API runs, but nobody can sign in.
+`APP_URL`, `AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ALLOWED_EMAILS` are
+required to start. With made-up Google values the API runs, but nobody can sign in.
+
+### Who may sign in
+
+Only the addresses in `ALLOWED_EMAILS`, separated by commas; case and surrounding spaces don't
+matter:
+
+```bash
+ALLOWED_EMAILS=ada@example.com, grace@example.com
+```
+
+Any other Google account, or an unverified address, gets 403 and no user is created. The API doesn't
+start with an empty list. The list is read at startup: after removing an address, restart the API,
+and that user's open sessions get 403 too.
 
 There is no web app yet. To sign in, open http://localhost:3000/api/docs and run this in the
 browser console:
