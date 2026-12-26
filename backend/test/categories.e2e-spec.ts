@@ -1,17 +1,19 @@
 import { INestApplication } from '@nestjs/common';
-import request from 'supertest';
 import { App } from 'supertest/types.js';
+import { signIn, type Browser } from './sign-in.js';
 import { createTestApp } from './test-app.js';
 
 describe('Categories (e2e)', () => {
   let app: INestApplication<App>;
   const url = '/api/categories';
-  const api = () => request(app.getHttpServer());
+  let browser: Browser;
+  const api = () => browser;
   const create = (name: string, color = 'green') =>
     api().post(url).send({ name, color });
 
   beforeAll(async () => {
     ({ app } = await createTestApp());
+    browser = await signIn(app);
   });
 
   afterAll(async () => {

@@ -1,13 +1,14 @@
 import { INestApplication } from '@nestjs/common';
-import request from 'supertest';
 import { App } from 'supertest/types.js';
+import { signIn, type Browser } from './sign-in.js';
 import { createTestApp } from './test-app.js';
 
 describe('Accounts and transactions (e2e)', () => {
   let app: INestApplication<App>;
   let accountId: string;
   let categoryId: string;
-  const api = () => request(app.getHttpServer());
+  let browser: Browser;
+  const api = () => browser;
   const url = '/api/transactions';
   const add = (fields: object) =>
     api()
@@ -26,6 +27,7 @@ describe('Accounts and transactions (e2e)', () => {
 
   beforeAll(async () => {
     ({ app } = await createTestApp());
+    browser = await signIn(app);
 
     const account = await api()
       .post('/api/accounts')

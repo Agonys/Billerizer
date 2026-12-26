@@ -5,12 +5,46 @@ NestJS + Drizzle + PostgreSQL. Needs Node 26+, pnpm and Docker.
 ```bash
 docker compose up -d db          # from the repo root
 cd backend
-cp .env.example .env             # fill in the values from ../.env
+cp .env.example .env             # database values from ../.env; sign-in below
 pnpm install                     # installs the whole workspace
 pnpm db:migrate
 pnpm db:seed                     # optional fake data, only on an empty database
 pnpm start:dev                   # http://localhost:3000/api, docs at /api/docs
 ```
+
+## Sign-in
+
+Google is the only way in, and every endpoint except sign-in needs a session. You need your own
+OAuth client:
+
+1. In the [Google Cloud console](https://console.cloud.google.com/), create a project and open
+   **Google Auth Platform**.
+2. Set up the consent screen with audience **External** and add your address as a test user. The
+   only scopes used are `openid`, `email` and `profile`.
+3. Create a client of type **Web application** with:
+   - Authorised JavaScript origin: `http://localhost:3000`
+   - Authorised redirect URI: `http://localhost:3000/api/auth/callback/google`
+4. Put the client ID and secret into `.env`, and set `AUTH_SECRET`.
+
+`APP_URL`, `AUTH_SECRET`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are required to start. With
+made-up Google values the API runs, but nobody can sign in.
+
+There is no web app yet. To sign in, open http://localhost:3000/api/docs and run this in the
+browser console:
+
+```js
+fetch('/api/auth/sign-in', { method: 'POST' })
+  .then((response) => response.json())
+  .then(({ url }) => location.assign(url));
+```
+
+Google sends you back to `/api/auth/me`, and the docs page can then call the other endpoints. To
+sign out: `fetch('/api/auth/sign-out', { method: 'POST' })`.
+
+Requests that change something need an `Origin` header equal to `APP_URL`. Browsers send it; with
+`curl`, add `-H 'Origin: http://localhost:3000'`.
+
+## Commands
 
 | Command                        | What it does                                     |
 | ------------------------------ | ------------------------------------------------ |

@@ -18,7 +18,10 @@ export async function createTestApp() {
   await app.init();
 
   const db = app.get<Database>(getDrizzleToken());
-  await db.execute(sql`truncate transactions, accounts, categories`);
+  await db.execute(sql`
+    truncate transactions, accounts, categories,
+      users, sessions, user_identities, verifications
+  `);
 
   return { app, db };
 }
