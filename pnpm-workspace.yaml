@@ -8,3 +8,7 @@ allowBuilds:
   drizzle-kit: false
   protobufjs: false
   ssh2: false
+
+permissions:
+  drizzle-kit:
+    skills: false

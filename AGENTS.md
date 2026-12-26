@@ -15,6 +15,8 @@ live in Taskora, project `BIL`, not in the repo.
 - Never edit generated files in `packages/api-client`; run `pnpm api:generate`.
 - Never commit secrets or `.har` files. This repository is public.
 - Readable code matters: the user maintains it by hand.
+- Before changing the Drizzle schema, queries or migrations, read
+  `backend/node_modules/drizzle-kit/skills/drizzle/SKILL.md`.
 - Don't take over the user's running containers, ports or database. Run your own copy.
 - `pnpm api:check`, `pnpm check` and `pnpm test:e2e` pass before work is handed over.
 
