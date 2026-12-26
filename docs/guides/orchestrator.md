@@ -33,8 +33,8 @@ Load the tools by exact name in one `ToolSearch` call, so none has to be searche
   collide in migrations, generated types and the lockfile.
 - The brief is self-contained: the ticket, what done looks like, what to read, what not to touch.
   The worker loads AGENTS.md itself.
-- A new worktree has no installed packages, no `.env` and no `PLAN.md` (it's untracked): say so,
-  and put what the task needs from the plan into the brief.
+- A new worktree has no installed packages and no `.env`: say so. Put the product and design
+  decisions the task needs (BIL-7) into the brief.
 - The user's `billerizer-db` container and port 5432 are off limits. End-to-end tests start their
   own throwaway Postgres.
 - The brief has the worker rename its `t3/…` branch to the task's (`feat/BIL-1-login`).
@@ -50,7 +50,8 @@ the user; if agreed, it becomes a backend task.
 
 In Taskora, project `BIL`, through the `taskora` MCP server. If its tools are missing, ask the user
 to connect it with an orchestrator token; don't fall back to a file. Only the orchestrator and the
-user change tickets. `ROADMAP.md` is the long-term plan; tickets are added a phase at a time.
+user change tickets. Taskora is the source of truth for plans and design: BIL-7
+holds the decisions, so keep it current. Later phases wait in Backlog.
 
 Statuses: Backlog → Todo → In Progress → To Review → Done, or Canceled. A ticket moves to In
 Progress when its worker starts, to To Review when the worker reports, and to Done with the merge

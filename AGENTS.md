@@ -3,8 +3,8 @@
 A personal finance tracker: NestJS API with Drizzle and Postgres, a SvelteKit app later.
 pnpm workspace: `backend/`, `frontend/`, `packages/api-client`.
 
-Read [CONVENTIONS.md](CONVENTIONS.md) before changing code, and [ROADMAP.md](ROADMAP.md) for what
-is next.
+Read [CONVENTIONS.md](CONVENTIONS.md) before changing code. Plans and product and design decisions
+live in Taskora, project `BIL`, not in the repo.
 
 ## Rules
 

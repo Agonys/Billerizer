@@ -1,6 +1,6 @@
 # Billerizer API
 
-NestJS + Drizzle + PostgreSQL. Needs Node 24+, pnpm and Docker.
+NestJS + Drizzle + PostgreSQL. Needs Node 26+, pnpm and Docker.
 
 ```bash
 docker compose up -d db          # from the repo root
