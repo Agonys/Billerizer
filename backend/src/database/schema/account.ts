@@ -10,6 +10,7 @@ import {
   uuid,
   varchar,
 } from 'drizzle-orm/pg-core';
+import { users } from './user.js';
 
 export const accounts = pgTable(
   'accounts',
@@ -17,6 +18,9 @@ export const accounts = pgTable(
     id: uuid('id')
       .primaryKey()
       .$defaultFn(() => randomUUIDv7()),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
     name: varchar('name', { length: 50 }).notNull(),
     currency: char('currency', { length: 3 }).notNull(),
     openingBalance: numeric('opening_balance', {
@@ -29,6 +33,9 @@ export const accounts = pgTable(
       .defaultNow(),
   },
   (table) => [
-    uniqueIndex('accounts_name_lower_unique').on(sql`lower(${table.name})`),
+    uniqueIndex('accounts_user_name_lower_unique').on(
+      table.userId,
+      sql`lower(${table.name})`,
+    ),
   ],
 );

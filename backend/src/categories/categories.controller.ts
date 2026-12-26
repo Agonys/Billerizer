@@ -11,6 +11,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { CurrentUserId } from '../common/current-user.decorator.js';
 import { CategoriesService } from './categories.service.js';
 import {
   CategoryResponse,
@@ -24,31 +25,44 @@ export class CategoriesController {
   constructor(private readonly categories: CategoriesService) {}
 
   @Get()
-  findAll(@Query() query: ListCategoriesQuery): Promise<CategoryResponse[]> {
-    return this.categories.findAll(query.search);
+  findAll(
+    @CurrentUserId() userId: string,
+    @Query() query: ListCategoriesQuery,
+  ): Promise<CategoryResponse[]> {
+    return this.categories.findAll(userId, query.search);
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseUUIDPipe) id: string): Promise<CategoryResponse> {
-    return this.categories.findOne(id);
+  findOne(
+    @CurrentUserId() userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<CategoryResponse> {
+    return this.categories.findOne(userId, id);
   }
 
   @Post()
-  create(@Body() dto: CreateCategoryDto): Promise<CategoryResponse> {
-    return this.categories.create(dto);
+  create(
+    @CurrentUserId() userId: string,
+    @Body() dto: CreateCategoryDto,
+  ): Promise<CategoryResponse> {
+    return this.categories.create(userId, dto);
   }
 
   @Patch(':id')
   update(
+    @CurrentUserId() userId: string,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateCategoryDto,
   ): Promise<CategoryResponse> {
-    return this.categories.update(id, dto);
+    return this.categories.update(userId, id, dto);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
-    return this.categories.remove(id);
+  remove(
+    @CurrentUserId() userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<void> {
+    return this.categories.remove(userId, id);
   }
 }

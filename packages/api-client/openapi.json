@@ -809,12 +809,35 @@
           "pageSize"
         ]
       },
+      "DefaultAccountDto": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "currentBalance": {
+            "type": "string"
+          },
+          "openingDate": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "currentBalance",
+          "openingDate"
+        ]
+      },
       "CreateTransactionDto": {
         "type": "object",
         "properties": {
           "accountId": {
             "type": "string",
             "format": "uuid"
+          },
+          "defaultAccount": {
+            "$ref": "#/components/schemas/DefaultAccountDto"
           },
           "categoryId": {
             "type": "string",
@@ -836,7 +859,6 @@
           }
         },
         "required": [
-          "accountId",
           "title",
           "amount",
           "bookedOn"

@@ -8,6 +8,7 @@ import {
   uuid,
   varchar,
 } from 'drizzle-orm/pg-core';
+import { users } from './user.js';
 import { accounts } from './account.js';
 import { categories } from './category.js';
 
@@ -17,6 +18,9 @@ export const transactions = pgTable(
     id: uuid('id')
       .primaryKey()
       .$defaultFn(() => randomUUIDv7()),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
     accountId: uuid('account_id')
       .notNull()
       .references(() => accounts.id, { onDelete: 'restrict' }),
@@ -33,7 +37,7 @@ export const transactions = pgTable(
       .defaultNow(),
   },
   (table) => [
-    index('transactions_booked_on_idx').on(table.bookedOn),
+    index('transactions_user_booked_on_idx').on(table.userId, table.bookedOn),
     index('transactions_account_booked_on_idx').on(
       table.accountId,
       table.bookedOn,

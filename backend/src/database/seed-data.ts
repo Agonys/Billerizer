@@ -1,7 +1,9 @@
+import { eq } from 'drizzle-orm';
 import type { Database } from './database.js';
 import { accounts } from './schema/account.js';
 import { categories } from './schema/category.js';
 import { transactions } from './schema/transaction.js';
+import { users } from './schema/user.js';
 
 const MONTHS = 12;
 
@@ -25,9 +27,37 @@ const EXPENSES = [
   { category: 'Fun', color: 'pink', title: 'Cinema', day: 21, amount: 18 },
 ] as const;
 
-/** Fills an empty database with made-up data. Returns false if it has data. */
-export async function seedDatabase(db: Database, today = new Date()) {
-  if ((await db.$count(accounts)) || (await db.$count(categories))) {
+/**
+ * The user to seed: the one with `email`, or the only one there is. Users only
+ * come from signing in with Google, so the seeder never creates one.
+ */
+export async function findSeedUser(db: Database, email?: string) {
+  const found = await db
+    .select({ id: users.id, email: users.email })
+    .from(users)
+    .where(email ? eq(users.email, email.toLowerCase()) : undefined)
+    .limit(2);
+  const [user] = found;
+
+  if (!user) {
+    throw new Error('No such user: sign in once, then seed.');
+  }
+  if (found.length > 1) {
+    throw new Error('Several users: run `pnpm db:seed <email>`.');
+  }
+  return user;
+}
+
+/** Gives a user made-up data. Returns false if the user already has data. */
+export async function seedDatabase(
+  db: Database,
+  userId: string,
+  today = new Date(),
+) {
+  if (
+    (await db.$count(accounts, eq(accounts.userId, userId))) ||
+    (await db.$count(categories, eq(categories.userId, userId)))
+  ) {
     return false;
   }
 
@@ -42,6 +72,7 @@ export async function seedDatabase(db: Database, today = new Date()) {
     const [account] = await tx
       .insert(accounts)
       .values({
+        userId,
         name: 'Main',
         currency: 'EUR',
         openingBalance: '2500.00',
@@ -53,7 +84,7 @@ export async function seedDatabase(db: Database, today = new Date()) {
       .insert(categories)
       .values(
         [...new Map(EXPENSES.map((e) => [e.category, e.color]))].map(
-          ([name, color]) => ({ name, color }),
+          ([name, color]) => ({ userId, name, color }),
         ),
       )
       .returning();
@@ -63,12 +94,14 @@ export async function seedDatabase(db: Database, today = new Date()) {
       const monthsAgo = index + 1;
       return [
         {
+          userId,
           accountId: account.id,
           title: 'Salary',
           amount: '2100.00',
           bookedOn: date(monthsAgo, 25),
         },
         ...EXPENSES.map((expense) => ({
+          userId,
           accountId: account.id,
           categoryId: categoryIds.get(expense.category),
           title: expense.title,

@@ -11,6 +11,7 @@ import { DrizzleQueryError } from 'drizzle-orm/errors';
 // Postgres error codes
 const FOREIGN_KEY_VIOLATION = '23503';
 const UNIQUE_VIOLATION = '23505';
+const NUMERIC_VALUE_OUT_OF_RANGE = '22003';
 
 @Catch(DrizzleQueryError)
 export class DatabaseErrorFilter extends BaseExceptionFilter {
@@ -27,6 +28,10 @@ function toHttpException(error: DrizzleQueryError): HttpException | undefined {
   }
   if (cause?.code === FOREIGN_KEY_VIOLATION) {
     return new BadRequestException('A referenced record does not exist');
+  }
+  // A balance calculated from valid amounts can still outgrow numeric(14,2).
+  if (cause?.code === NUMERIC_VALUE_OUT_OF_RANGE) {
+    return new BadRequestException('A number is too large');
   }
   return undefined;
 }

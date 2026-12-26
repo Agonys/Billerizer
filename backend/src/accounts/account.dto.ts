@@ -21,6 +21,21 @@ export class CreateAccountDto {
   openingDate: string;
 }
 
+/** The account that comes with a user's first transaction. */
+export class DefaultAccountDto {
+  /** ISO 4217 code, e.g. "EUR". */
+  @Matches(/^[A-Z]{3}$/)
+  currency: string;
+
+  /** What the account holds today, the first transaction included. */
+  @IsMoney()
+  currentBalance: string;
+
+  /** The start date. An older first transaction moves it back. */
+  @IsCalendarDate()
+  openingDate: string;
+}
+
 // Currency is fixed: changing it would silently relabel every transaction.
 export class UpdateAccountDto {
   @IsOmittable()

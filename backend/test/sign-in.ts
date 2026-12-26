@@ -20,6 +20,13 @@ export const ADA: GoogleProfile = {
   picture: 'https://example.com/ada.png',
 };
 
+export const GRACE: GoogleProfile = {
+  sub: 'google-grace',
+  email: 'grace@example.com',
+  name: 'Grace',
+  picture: 'https://example.com/grace.png',
+};
+
 /** Keeps cookies and sends the Origin header, like a browser on our page. */
 export function openBrowser(app: INestApplication<App>) {
   return request.agent(app.getHttpServer()).set('Origin', ORIGIN);

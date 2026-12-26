@@ -8,6 +8,7 @@ import {
   uuid,
   varchar,
 } from 'drizzle-orm/pg-core';
+import { users } from './user.js';
 
 export const CATEGORY_COLORS = [
   'red',
@@ -31,14 +32,20 @@ export const categories = pgTable(
     id: uuid('id')
       .primaryKey()
       .$defaultFn(() => randomUUIDv7()),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
     name: varchar('name', { length: 50 }).notNull(),
     color: categoryColor('color').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
   },
-  // "Food" and "food" are the same category.
+  // For one user, "Food" and "food" are the same category.
   (table) => [
-    uniqueIndex('categories_name_lower_unique').on(sql`lower(${table.name})`),
+    uniqueIndex('categories_user_name_lower_unique').on(
+      table.userId,
+      sql`lower(${table.name})`,
+    ),
   ],
 );

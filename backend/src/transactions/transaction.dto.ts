@@ -1,4 +1,12 @@
-import { IsOptional, IsUUID, Matches } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsObject,
+  IsOptional,
+  IsUUID,
+  Matches,
+  ValidateNested,
+} from 'class-validator';
+import { DefaultAccountDto } from '../accounts/account.dto.js';
 import {
   IsCalendarDate,
   IsMoney,
@@ -10,8 +18,17 @@ import {
 const HAS_NON_ZERO_DIGIT = /[1-9]/;
 
 export class CreateTransactionDto {
+  /** Required, except with `defaultAccount`. */
+  @IsOptional()
   @IsUUID()
-  accountId: string;
+  accountId?: string;
+
+  /** Instead of `accountId` while you have no account: creates one. */
+  @IsOptional()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => DefaultAccountDto)
+  defaultAccount?: DefaultAccountDto;
 
   @IsOptional()
   @IsUUID()

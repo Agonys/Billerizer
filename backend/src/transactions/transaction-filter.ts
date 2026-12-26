@@ -4,12 +4,14 @@ import { transactions } from '../database/schema/transaction.js';
 import type { ListTransactionsQuery } from './transaction-query.dto.js';
 
 export function transactionFilter(
+  userId: string,
   query: ListTransactionsQuery,
 ): SQL | undefined {
   const { from, to, accountId, categoryId, direction, search } = query;
   const pattern = search ? containsPattern(search) : undefined;
 
   return and(
+    eq(transactions.userId, userId),
     from ? gte(transactions.bookedOn, from) : undefined,
     to ? lte(transactions.bookedOn, to) : undefined,
     accountId ? eq(transactions.accountId, accountId) : undefined,

@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
+import { CurrentUserId } from '../common/current-user.decorator.js';
 import {
   AccountResponse,
   CreateAccountDto,
@@ -19,20 +20,24 @@ export class AccountsController {
   constructor(private readonly accounts: AccountsService) {}
 
   @Get()
-  findAll(): Promise<AccountResponse[]> {
-    return this.accounts.findAll();
+  findAll(@CurrentUserId() userId: string): Promise<AccountResponse[]> {
+    return this.accounts.findAll(userId);
   }
 
   @Post()
-  create(@Body() dto: CreateAccountDto): Promise<AccountResponse> {
-    return this.accounts.create(dto);
+  create(
+    @CurrentUserId() userId: string,
+    @Body() dto: CreateAccountDto,
+  ): Promise<AccountResponse> {
+    return this.accounts.create(userId, dto);
   }
 
   @Patch(':id')
   update(
+    @CurrentUserId() userId: string,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateAccountDto,
   ): Promise<AccountResponse> {
-    return this.accounts.update(id, dto);
+    return this.accounts.update(userId, id, dto);
   }
 }

@@ -11,6 +11,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { CurrentUserId } from '../common/current-user.decorator.js';
 import { ListTransactionsQuery } from './transaction-query.dto.js';
 import {
   CreateTransactionDto,
@@ -26,34 +27,43 @@ export class TransactionsController {
 
   @Get()
   findPage(
+    @CurrentUserId() userId: string,
     @Query() query: ListTransactionsQuery,
   ): Promise<TransactionPageResponse> {
-    return this.transactions.findPage(query);
+    return this.transactions.findPage(userId, query);
   }
 
   @Get(':id')
   findOne(
+    @CurrentUserId() userId: string,
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<TransactionResponse> {
-    return this.transactions.findOne(id);
+    return this.transactions.findOne(userId, id);
   }
 
   @Post()
-  create(@Body() dto: CreateTransactionDto): Promise<TransactionResponse> {
-    return this.transactions.create(dto);
+  create(
+    @CurrentUserId() userId: string,
+    @Body() dto: CreateTransactionDto,
+  ): Promise<TransactionResponse> {
+    return this.transactions.create(userId, dto);
   }
 
   @Patch(':id')
   update(
+    @CurrentUserId() userId: string,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateTransactionDto,
   ): Promise<TransactionResponse> {
-    return this.transactions.update(id, dto);
+    return this.transactions.update(userId, id, dto);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
-    return this.transactions.remove(id);
+  remove(
+    @CurrentUserId() userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<void> {
+    return this.transactions.remove(userId, id);
   }
 }

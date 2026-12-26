@@ -8,7 +8,6 @@ cd backend
 cp .env.example .env             # database values from ../.env; sign-in below
 pnpm install                     # installs the whole workspace
 pnpm db:migrate
-pnpm db:seed                     # optional fake data, only on an empty database
 pnpm start:dev                   # http://localhost:3000/api, docs at /api/docs
 ```
 
@@ -53,6 +52,29 @@ fetch('/api/auth/sign-in', { method: 'POST' })
 
 Google sends you back to `/api/auth/me`, and the docs page can then call the other endpoints. To
 sign out: `fetch('/api/auth/sign-out', { method: 'POST' })`.
+
+### Accounts and balances
+
+Signing up creates no account. The first transaction can bring one along, named "Main": send
+`defaultAccount` (`currency`, `currentBalance`, `openingDate`) instead of `accountId`. The opening
+balance is calculated backwards from the current one.
+
+A transaction dated before its account's start date moves the start date back and adjusts the
+opening balance, so that today's balance stays the same.
+
+### Your data
+
+Accounts, categories and transactions belong to the user who created them; nobody else can see or
+change them. To fill your own user with made-up data, sign in once and then run:
+
+```bash
+pnpm db:seed                     # or `pnpm db:seed <email>` when there are several users
+```
+
+It skips a user who already has accounts or categories.
+
+The migration `data_ownership` deletes all accounts, categories and transactions made before it,
+because they have no owner. Users stay signed in.
 
 Requests that change something need an `Origin` header equal to `APP_URL`. Browsers send it; with
 `curl`, add `-H 'Origin: http://localhost:3000'`.

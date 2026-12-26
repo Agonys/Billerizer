@@ -216,9 +216,15 @@ export interface components {
             page: number;
             pageSize: number;
         };
+        DefaultAccountDto: {
+            currency: string;
+            currentBalance: string;
+            openingDate: string;
+        };
         CreateTransactionDto: {
             /** Format: uuid */
-            accountId: string;
+            accountId?: string;
+            defaultAccount?: components["schemas"]["DefaultAccountDto"];
             /** Format: uuid */
             categoryId?: string | null;
             title: string;
