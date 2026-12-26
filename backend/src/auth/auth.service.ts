@@ -1,9 +1,7 @@
 import {
-  ForbiddenException,
   Inject,
   Injectable,
   InternalServerErrorException,
-  UnauthorizedException,
 } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { fromNodeHeaders } from 'better-auth/node';
@@ -13,11 +11,19 @@ import type { Database } from '../database/database.js';
 import { users } from '../database/schema/user.js';
 import { EMAIL_NOT_ALLOWED } from './allowed-emails.js';
 import type { MeResponse, UpdateMeDto } from './auth.dto.js';
-import { AUTH, AUTH_PATH } from './auth.js';
+import { AUTH } from './auth.js';
 import type { Auth } from './auth.js';
 
-// Until there is a web app, a finished sign-in shows who you are.
-const SIGNED_IN_PATH = `${AUTH_PATH}/me`;
+// Pages of the web app: where a finished or failed sign-in sends the browser.
+const SIGNED_IN_PATH = '/';
+const SIGN_IN_PATH = '/sign-in';
+
+// The app turns these into messages. Nothing more is said about a failure.
+function signInErrorCode(error: string | null | undefined) {
+  if (error === EMAIL_NOT_ALLOWED) return EMAIL_NOT_ALLOWED;
+  if (error === 'access_denied') return 'cancelled';
+  return 'sign_in_failed';
+}
 
 @Injectable()
 export class AuthService {
@@ -69,13 +75,10 @@ export class AuthService {
     const location = response.headers.get('location');
     const target = location ? new URL(location, baseURL) : undefined;
     const error = target?.searchParams.get('error');
-    if (error === EMAIL_NOT_ALLOWED) {
-      throw new ForbiddenException('This email may not sign in');
-    }
     if (!target || error) {
-      throw new UnauthorizedException(
-        `Sign-in failed: ${error ?? response.status}`,
-      );
+      const failure = new URL(SIGN_IN_PATH, baseURL);
+      failure.searchParams.set('error', signInErrorCode(error));
+      return { headers: new Headers(), location: failure.href };
     }
     return { headers: response.headers, location: target.href };
   }

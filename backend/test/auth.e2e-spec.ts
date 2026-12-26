@@ -52,7 +52,7 @@ describe('Sign-in (e2e)', () => {
     const callback = await returnFromGoogle(browser, ADA);
 
     expect(callback.status).toBe(302);
-    expect(callback.headers.location).toBe(`${ORIGIN}/api/auth/me`);
+    expect(callback.headers.location).toBe(`${ORIGIN}/`);
     const cookie = String(callback.headers['set-cookie']);
     expect(cookie).toMatch(/billerizer\.session_token=[^,]+HttpOnly/);
     expect(cookie).toContain('SameSite=Lax');
@@ -91,7 +91,9 @@ describe('Sign-in (e2e)', () => {
       sub: 'google-impostor',
     });
 
-    expect(callback.status).toBe(401);
+    expect(callback.headers.location).toBe(
+      `${ORIGIN}/sign-in?error=sign_in_failed`,
+    );
     await browser.get('/api/auth/me').expect(401);
   });
 
@@ -102,7 +104,20 @@ describe('Sign-in (e2e)', () => {
     await openBrowser(app)
       .get('/api/auth/callback/google')
       .query({ code: 'code', state })
-      .expect(401);
+      .expect(302)
+      .expect('Location', `${ORIGIN}/sign-in?error=sign_in_failed`);
+  });
+
+  it('returns to the sign-in page when cancelled at Google', async () => {
+    const browser = openBrowser(app);
+    const { body } = await browser.post('/api/auth/sign-in');
+    const state = new URL(body.url).searchParams.get('state');
+
+    await browser
+      .get('/api/auth/callback/google')
+      .query({ error: 'access_denied', state })
+      .expect(302)
+      .expect('Location', `${ORIGIN}/sign-in?error=cancelled`);
   });
 
   it('changes the display name', async () => {

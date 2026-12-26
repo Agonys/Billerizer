@@ -4,7 +4,13 @@ import type { Database } from '../src/database/database.js';
 import { sessions } from '../src/database/schema/session.js';
 import { userIdentities } from '../src/database/schema/user-identity.js';
 import { users } from '../src/database/schema/user.js';
-import { ADA, openBrowser, returnFromGoogle, signIn } from './sign-in.js';
+import {
+  ADA,
+  openBrowser,
+  ORIGIN,
+  returnFromGoogle,
+  signIn,
+} from './sign-in.js';
 import type { GoogleProfile } from './sign-in.js';
 import { createTestApp } from './test-app.js';
 
@@ -31,7 +37,9 @@ describe('Allowed emails (e2e)', () => {
     const browser = openBrowser(app);
     const callback = await returnFromGoogle(browser, profile);
 
-    expect(callback.status).toBe(403);
+    expect(callback.headers.location).toBe(
+      `${ORIGIN}/sign-in?error=email_not_allowed`,
+    );
     expect(String(callback.headers['set-cookie'])).not.toContain(
       'session_token',
     );

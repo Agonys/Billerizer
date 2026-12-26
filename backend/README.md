@@ -37,9 +37,9 @@ matter:
 ALLOWED_EMAILS=ada@example.com, grace@example.com
 ```
 
-Any other Google account, or an unverified address, gets 403 and no user is created. The API doesn't
-start with an empty list. The list is read at startup: after removing an address, restart the API,
-and that user's open sessions get 403 too.
+Any other Google account, or an unverified address, can't sign in and no user is created. The API
+doesn't start with an empty list. The list is read at startup: after removing an address, restart the
+API, and that user's open sessions get 403 too.
 
 There is no web app yet. To sign in, open http://localhost:3000/api/docs and run this in the
 browser console:
@@ -50,8 +50,16 @@ fetch('/api/auth/sign-in', { method: 'POST' })
   .then(({ url }) => location.assign(url));
 ```
 
-Google sends you back to `/api/auth/me`, and the docs page can then call the other endpoints. To
-sign out: `fetch('/api/auth/sign-out', { method: 'POST' })`.
+Google sends you back to `/`, which shows 404 until the web app exists. Open `/api/docs` again: it
+can now call the other endpoints. To sign out: `fetch('/api/auth/sign-out', { method: 'POST' })`.
+
+A sign-in that fails ends on `/sign-in?error=<code>`:
+
+| Code                | Reason                                   |
+| ------------------- | ---------------------------------------- |
+| `email_not_allowed` | The address is unlisted or not verified  |
+| `cancelled`         | Access was denied or cancelled at Google |
+| `sign_in_failed`    | Anything else                            |
 
 ### Your profile
 

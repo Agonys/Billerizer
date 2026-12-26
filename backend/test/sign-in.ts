@@ -84,6 +84,6 @@ export async function returnFromGoogle(
 export async function signIn(app: INestApplication<App>, profile = ADA) {
   const browser = openBrowser(app);
   const response = await returnFromGoogle(browser, profile);
-  expect(response.status).toBe(302);
+  expect(response.headers.location).toBe(`${ORIGIN}/`);
   return browser;
 }
