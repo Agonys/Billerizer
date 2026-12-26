@@ -6,6 +6,9 @@
     "node": ">=26"
   },
   "scripts": {
+    "dev": "pnpm run \"/^dev:/\"",
+    "dev:api": "PORT=${API_PORT:-3001} pnpm --filter billerizer-api start:dev",
+    "dev:web": "pnpm --filter billerizer-web dev",
     "api:generate": "pnpm --filter billerizer-api openapi && pnpm --filter @billerizer/api-client generate",
     "api:check": "pnpm api:generate && git diff --exit-code -- packages/api-client && test -z \"$(git status --porcelain --untracked-files=all -- packages/api-client | grep '^??')\"",
     "check": "node scripts/checkPackages.mts && pnpm test:scripts && pnpm -r check",

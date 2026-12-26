@@ -9,7 +9,7 @@ pnpm workspace; run `pnpm install` at the root.
 ```
 backend/                 the API, and the only owner of data types
 packages/api-client/     generated types and typed client, used by the frontend
-frontend/                SvelteKit single-page app (not started)
+frontend/                SvelteKit single-page app
 ```
 
 ### Backend
@@ -46,7 +46,12 @@ frontend/src/
 
 - SvelteKit in single-page mode (`ssr = false`, `adapter-static`).
 - Imports go one way: `shared` → `features` → `routes`. A feature never imports another feature; combine them in a route.
-- Enforce this with a boundary check when the app is created.
+- `pnpm boundaries` enforces both.
+- Import from `lib` as `#lib/...`, with the file's real extension (`.ts`, `.svelte`).
+- Pages that need a session go in `routes/(app)/`, which adds the sidebar.
+- Call the API through `api` from `shared/api/client.ts`, and wrap the answer in `unwrap()`.
+- `shared/ui/` holds the shadcn-svelte components (add one with `pnpm dlx shadcn-svelte@latest add`)
+  and our own. Components export a default, as Svelte files do; everything else uses named exports.
 
 ## API contract
 

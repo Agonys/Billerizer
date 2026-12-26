@@ -8,8 +8,12 @@ cd backend
 cp .env.example .env             # database values from ../.env; sign-in below
 pnpm install                     # installs the whole workspace
 pnpm db:migrate
-pnpm start:dev                   # http://localhost:3000/api, docs at /api/docs
+pnpm start:dev                   # the API alone, on PORT: http://localhost:3000/api
 ```
+
+To use it with the web app, run `pnpm dev` in the repo root instead, see
+[../frontend/README.md](../frontend/README.md). The API then runs on port 3001, whatever `PORT` says,
+and the browser still reaches it at http://localhost:3000/api (docs at `/api/docs`).
 
 ## Sign-in
 
@@ -41,17 +45,8 @@ Any other Google account, or an unverified address, can't sign in and no user is
 doesn't start with an empty list. The list is read at startup: after removing an address, restart the
 API, and that user's open sessions get 403 too.
 
-There is no web app yet. To sign in, open http://localhost:3000/api/docs and run this in the
-browser console:
-
-```js
-fetch('/api/auth/sign-in', { method: 'POST' })
-  .then((response) => response.json())
-  .then(({ url }) => location.assign(url));
-```
-
-Google sends you back to `/`, which shows 404 until the web app exists. Open `/api/docs` again: it
-can now call the other endpoints. To sign out: `fetch('/api/auth/sign-out', { method: 'POST' })`.
+Sign in on the web app, at http://localhost:3000. `/api/docs` in the same browser can then call the
+other endpoints.
 
 A sign-in that fails ends on `/sign-in?error=<code>`:
 

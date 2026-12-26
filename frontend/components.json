@@ -1,0 +1,13 @@
+{
+  "$schema": "https://shadcn-svelte.com/schema.json",
+  "tailwind": { "css": "src/routes/layout.css", "baseColor": "zinc" },
+  "aliases": {
+    "lib": "#lib",
+    "utils": "#lib/shared/utils",
+    "components": "#lib/shared",
+    "ui": "#lib/shared/ui",
+    "hooks": "#lib/shared/hooks"
+  },
+  "typescript": true,
+  "registry": "https://shadcn-svelte.com/registry"
+}
