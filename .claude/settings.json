@@ -1,0 +1,40 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Agent|mcp__t3-code__(delegate_task|t3_thread_configure|t3_thread_launch|create_threads)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/modelChoiceHook.mts\"",
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/contextSizeHook.mts\""
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "ask": [
+      "Bash(git push*)",
+      "Bash(git merge*)",
+      "Bash(pnpm merge-branch*)",
+      "Bash(node scripts/merge.mts*)",
+      "Bash(git reset --hard*)",
+      "Bash(docker compose down*)",
+      "Bash(docker volume rm*)",
+      "Bash(gh release *)",
+      "Bash(gh repo edit*)"
+    ],
+    "deny": ["Bash(gh repo delete*)"]
+  }
+}

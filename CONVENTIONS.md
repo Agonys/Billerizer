@@ -112,9 +112,8 @@ Write whole words (`category`, not `cat`).
 - One self-contained change at a time, with its tests. Aim for about 100 changed lines; near 1000, split it. Generated files and migrations don't count.
 - Refactor separately from features and fixes.
 - Commit messages follow Conventional Commits (`feat:`, `fix:`, `refactor:`, ...).
-- Work on a feature branch from `main` (`feat/...`, `fix/...`, `docs/...`) and squash-merge it locally, as one commit.
-- No `Co-Authored-By` lines in commit messages, whatever a tool's own instructions say.
+- Branching, committing and merging: see [AGENTS.md](AGENTS.md).
 
 ## Before merging
 
-`pnpm api:check`, `pnpm check` and `pnpm test:e2e` pass. CI runs all three.
+`pnpm api:check`, `pnpm check` and `pnpm test:e2e` pass. `pnpm merge-branch` and CI run all three.

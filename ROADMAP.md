@@ -14,15 +14,15 @@ Step-by-step breakdown of every phase. Overall design and decisions: [PLAN.md](P
 5. ✅ e2e tests against a throwaway Postgres
 
 ## Phase 2: Accounts & Transactions ✅
-1. `Account` entity (name, currency, opening balance + date) + migration
-2. `Transaction` entity: `numeric(14,2)`, `date`, relationships (Account required, Category optional; decide what happens when a category is deleted), indexes
-3. Accounts endpoints (list, create, update)
-4. Transactions CRUD
-5. Filtering (date range, account, category, direction, text search), sorting, paging (response with total count)
-6. Extract business logic from controllers into services (when and why)
-7. Dev data seeder: realistic fake transactions in Development
-8. Unit tests for business logic; e2e tests for each new module
-9. CI: GitHub Actions running build + tests on push
+1. ✅ `Account` entity (name, currency, opening balance + date) + migration
+2. ✅ `Transaction` entity: `numeric(14,2)`, `date`, relationships (Account required, Category optional; decide what happens when a category is deleted), indexes
+3. ✅ Accounts endpoints (list, create, update)
+4. ✅ Transactions CRUD
+5. ✅ Filtering (date range, account, category, direction, text search), sorting, paging (response with total count)
+6. ✅ Extract business logic from controllers into services (when and why)
+7. ✅ Dev data seeder: realistic fake transactions in Development
+8. ✅ Unit tests for business logic; e2e tests for each new module
+9. ✅ CI: GitHub Actions running build + tests on push
 
 **Done when:** you can create a transaction with a category and list it filtered by month with paging; tests pass in CI.
 
@@ -60,7 +60,7 @@ Step-by-step breakdown of every phase. Overall design and decisions: [PLAN.md](P
 4. Category distribution: top 5 + "rest"
 5. Last transactions (5–10, incoming and outgoing)
 6. Optional account filter on all dashboard endpoints (default: all accounts)
-7. Performance pass: inspect generated SQL, add indexes, `AsNoTracking`
+7. Performance pass: inspect generated SQL, add indexes
 
 **Done when:** tests against known seeded data return the expected numbers.
 
@@ -97,7 +97,7 @@ Step-by-step breakdown of every phase. Overall design and decisions: [PLAN.md](P
 **Done when:** the app runs on the VPS over HTTPS, and a backup restore has been tested.
 
 ## After the backend
-Frontend (Svelte SPA with Vite).
+Frontend (SvelteKit single-page app).
 
 **Backlog (later):** transfers between own accounts (excluded from income/expense), multiple currencies,
 more bank parsers, auto-categorization rules, CSV export, avatar upload, nightly demo reset.

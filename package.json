@@ -8,7 +8,10 @@
   "scripts": {
     "api:generate": "pnpm --filter billerizer-api openapi && pnpm --filter @billerizer/api-client generate",
     "api:check": "pnpm api:generate && git diff --exit-code -- packages/api-client && test -z \"$(git status --porcelain --untracked-files=all -- packages/api-client | grep '^??')\"",
-    "check": "pnpm -r check",
-    "test:e2e": "pnpm -r test:e2e"
-  }
+    "check": "node scripts/checkPackages.mts && pnpm test:scripts && pnpm -r check",
+    "test:e2e": "pnpm -r test:e2e",
+    "test:scripts": "node --test \"scripts/*.test.mts\"",
+    "merge-branch": "node scripts/merge.mts"
+  },
+  "type": "module"
 }
