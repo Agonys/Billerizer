@@ -13,7 +13,7 @@
   let { accounts, onedit }: Props = $props();
 </script>
 
-<ul class="bg-card max-w-2xl divide-y rounded-lg border">
+<ul class="bg-card max-w-2xl divide-y rounded-xl">
   {#each accounts as account (account.id)}
     <li class="flex items-center gap-3 px-4 py-3">
       <div class="min-w-0 flex-1">

@@ -53,7 +53,7 @@ export function listHref(filters: Filters): string {
     if (value !== DEFAULT_FILTERS[name as keyof Filters]) params.set(name, String(value));
   }
 
-  return params.size ? `/?${params}` : '/';
+  return params.size ? `/transactions?${params}` : '/transactions';
 }
 
 /** Whether something hides transactions. Sorting and paging don't. */

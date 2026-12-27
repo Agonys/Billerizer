@@ -714,6 +714,84 @@
         ]
       }
     },
+    "/api/dashboard/monthly-flows": {
+      "get": {
+        "operationId": "DashboardController_monthlyFlows",
+        "parameters": [
+          {
+            "name": "accountId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthlyFlowsResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Dashboard"
+        ]
+      }
+    },
+    "/api/dashboard/daily-totals": {
+      "get": {
+        "operationId": "DashboardController_dailyTotals",
+        "parameters": [
+          {
+            "name": "accountId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyTotalsResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Dashboard"
+        ]
+      }
+    },
     "/api/dashboard/balance-history": {
       "get": {
         "operationId": "DashboardController_balanceHistory",
@@ -725,6 +803,7 @@
             "schema": {
               "type": "string",
               "enum": [
+                "month",
                 "1m",
                 "3m",
                 "6m",
@@ -772,6 +851,7 @@
             "schema": {
               "type": "string",
               "enum": [
+                "month",
                 "1m",
                 "3m",
                 "6m",
@@ -819,6 +899,7 @@
             "schema": {
               "type": "string",
               "enum": [
+                "month",
                 "1m",
                 "3m",
                 "6m",
@@ -1355,7 +1436,7 @@
           "bookedOn"
         ]
       },
-      "CategoryAmountResponse": {
+      "CategoryShareResponse": {
         "type": "object",
         "properties": {
           "color": {
@@ -1373,6 +1454,9 @@
             ],
             "type": "string"
           },
+          "percent": {
+            "type": "string"
+          },
           "key": {
             "type": "string"
           },
@@ -1386,6 +1470,7 @@
         },
         "required": [
           "color",
+          "percent",
           "key",
           "name",
           "amount"
@@ -1410,6 +1495,23 @@
           "net"
         ]
       },
+      "ChangePercentResponse": {
+        "type": "object",
+        "properties": {
+          "moneyIn": {
+            "type": "string",
+            "nullable": true
+          },
+          "moneyOut": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "moneyIn",
+          "moneyOut"
+        ]
+      },
       "CurrencySummaryResponse": {
         "type": "object",
         "properties": {
@@ -1427,7 +1529,7 @@
             "type": "object",
             "allOf": [
               {
-                "$ref": "#/components/schemas/CategoryAmountResponse"
+                "$ref": "#/components/schemas/CategoryShareResponse"
               }
             ]
           },
@@ -1445,6 +1547,9 @@
           },
           "change": {
             "$ref": "#/components/schemas/FlowResponse"
+          },
+          "changePercent": {
+            "$ref": "#/components/schemas/ChangePercentResponse"
           },
           "transactionsThisYear": {
             "type": "number"
@@ -1465,6 +1570,7 @@
           "thisMonth",
           "lastMonthToDate",
           "change",
+          "changePercent",
           "transactionsThisYear",
           "averageDailySpend",
           "savingsRate"
@@ -1493,6 +1599,94 @@
           "comparedPeriod",
           "accounts",
           "currencies"
+        ]
+      },
+      "MonthFlowResponse": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "moneyIn": {
+            "type": "string"
+          },
+          "moneyOut": {
+            "type": "string"
+          },
+          "transactions": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "month",
+          "moneyIn",
+          "moneyOut",
+          "transactions"
+        ]
+      },
+      "CurrencyMonthsResponse": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "months": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthFlowResponse"
+            }
+          }
+        },
+        "required": [
+          "currency",
+          "months"
+        ]
+      },
+      "MonthlyFlowsResponse": {
+        "type": "object",
+        "properties": {
+          "currencies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CurrencyMonthsResponse"
+            }
+          }
+        },
+        "required": [
+          "currencies"
+        ]
+      },
+      "DayTotalResponse": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "net": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "currency",
+          "net"
+        ]
+      },
+      "DailyTotalsResponse": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayTotalResponse"
+            }
+          }
+        },
+        "required": [
+          "days"
         ]
       },
       "BalancePointResponse": {
@@ -1533,6 +1727,7 @@
         "properties": {
           "range": {
             "enum": [
+              "month",
               "1m",
               "3m",
               "6m",
@@ -1583,7 +1778,7 @@
           "categories": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CategoryAmountResponse"
+              "$ref": "#/components/schemas/CategoryShareResponse"
             }
           }
         },
@@ -1598,6 +1793,7 @@
         "properties": {
           "range": {
             "enum": [
+              "month",
               "1m",
               "3m",
               "6m",
@@ -1657,6 +1853,9 @@
           "date": {
             "type": "string"
           },
+          "total": {
+            "type": "string"
+          },
           "amounts": {
             "type": "array",
             "items": {
@@ -1666,6 +1865,7 @@
         },
         "required": [
           "date",
+          "total",
           "amounts"
         ]
       },
@@ -1681,7 +1881,7 @@
           "categories": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CategoryAmountResponse"
+              "$ref": "#/components/schemas/CategoryShareResponse"
             }
           },
           "buckets": {
@@ -1703,6 +1903,7 @@
         "properties": {
           "range": {
             "enum": [
+              "month",
               "1m",
               "3m",
               "6m",

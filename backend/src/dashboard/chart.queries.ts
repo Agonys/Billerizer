@@ -84,8 +84,8 @@ export function balancePoints(db: Database, scope: Scope, period: Period) {
 const TOP_CATEGORIES = 5;
 
 /**
- * Spending in the period: per currency the total, per category the sum, and per
- * category and bucket the sum. The five biggest categories keep their name, the
+ * Spending in the period: per currency the total and each bucket's total, per
+ * category the sum and its share, and per category and bucket the sum. The five biggest categories keep their name, the
  * others are added up as "rest". Uncategorised is always on its own.
  */
 export function categorySpending(db: Database, scope: Scope, period: Period) {
@@ -93,13 +93,15 @@ export function categorySpending(db: Database, scope: Scope, period: Period) {
 
   return rows<{
     currency: string;
-    /** null on the row with the currency's total. */
+    /** null on the rows with a total. */
     key: string | null;
     name: string | null;
     color: CategoryColor | null;
     /** null on the rows for the whole period. */
     date: string | null;
     amount: string;
+    /** Only on a category's row for the whole period. */
+    percent: string | null;
   }>(
     db,
     sql`
@@ -138,16 +140,26 @@ export function categorySpending(db: Database, scope: Scope, period: Period) {
           and ranked.category_id is not distinct from spending.category_id
         left join ${categories} on ${categories.id} = spending.category_id
           and ${categories.userId} = ${scope.userId}
+      ),
+      sums as (
+        select currency, key, name, color, date, sum(amount) as amount
+        from keyed
+        group by grouping sets (
+          (currency),
+          (currency, date),
+          (currency, key, name, color),
+          (currency, key, name, color, date)
+        )
       )
-      select currency, key, name, color, date::text, sum(amount)::text as amount
-      from keyed
-      group by grouping sets (
-        (currency),
-        (currency, key, name, color),
-        (currency, key, name, color, date)
-      )
+      select currency, key, name, color, date::text, amount::text,
+        case when key is not null and date is null then round(
+          100 * amount / max(amount) filter (where key is null and date is null)
+            over (partition by currency), 1)::text
+        end as percent
+      from sums
       -- Money out is negative, so ascending is biggest first. Over the whole
       -- period "rest" comes last; within a bucket it is sorted like the others.
-      order by currency, date, (date is null and key = 'rest'), sum(amount), key`,
+      order by currency, sums.date, (sums.date is null and key = 'rest'),
+        sums.amount, key`,
   );
 }

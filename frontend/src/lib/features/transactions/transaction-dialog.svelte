@@ -24,18 +24,21 @@
     categories: Schemas['CategoryResponse'][];
     /** Chosen for a new transaction. */
     accountId?: string;
+    /** The date a new transaction starts with. */
+    bookedOn?: string;
     onsaved: () => Promise<void>;
     onclose: () => void;
   }
 
-  let { transaction, accounts, categories, accountId, onsaved, onclose }: Props = $props();
+  let { transaction, accounts, categories, accountId, bookedOn, onsaved, onclose }: Props =
+    $props();
 
   const hasAccounts = $derived(accounts.length > 0);
   // The fields start from the transaction and are the user's from then on.
   const form = $state(
     untrack(() => {
       const onlyAccount = accounts.length === 1 ? accounts[0]?.id : undefined;
-      return initialTransactionForm(transaction, accountId ?? onlyAccount);
+      return initialTransactionForm(transaction, accountId ?? onlyAccount, bookedOn);
     }),
   );
   let problem = $state<string | null>(null);
@@ -123,7 +126,7 @@
       <Label for="transaction-description">Description (optional)</Label>
       <textarea
         id="transaction-description"
-        class="border-input dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 rounded-lg border px-2.5 py-1.5 text-base outline-none focus-visible:ring-3 md:text-sm"
+        class="bg-input border-transparent focus-visible:border-ring focus-visible:ring-ring/50 rounded-lg border px-2.5 py-1.5 text-base outline-none focus-visible:ring-3 md:text-sm"
         rows="2"
         maxlength="1000"
         bind:value={form.description}></textarea>

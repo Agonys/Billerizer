@@ -21,6 +21,7 @@ export interface TransactionForm {
 export function initialTransactionForm(
   transaction?: Schemas['TransactionResponse'],
   accountId = '',
+  bookedOn = today(),
 ): TransactionForm {
   const isIn = transaction !== undefined && !transaction.amount.startsWith('-');
 
@@ -28,7 +29,7 @@ export function initialTransactionForm(
     accountId: transaction?.accountId ?? accountId,
     direction: isIn ? 'in' : 'out',
     amount: transaction?.amount.replace('-', '') ?? '',
-    bookedOn: transaction?.bookedOn ?? today(),
+    bookedOn: transaction?.bookedOn ?? bookedOn,
     title: transaction?.title ?? '',
     categoryId: transaction?.categoryId ?? '',
     description: transaction?.description ?? '',

@@ -20,7 +20,7 @@
   }
 </script>
 
-<ul class="bg-card max-w-2xl divide-y rounded-lg border">
+<ul class="bg-card max-w-2xl divide-y rounded-xl">
   {#each imports as batch (batch.id)}
     <li class="flex items-center gap-3 px-4 py-3">
       <div class="min-w-0 flex-1">

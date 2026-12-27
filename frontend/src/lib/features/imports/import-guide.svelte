@@ -1,5 +1,5 @@
 <!-- How to get the file from the bank. -->
-<details class="bg-card max-w-2xl rounded-lg border px-4 py-3 text-sm">
+<details class="bg-card max-w-2xl rounded-xl px-4 py-3 text-sm">
   <summary class="cursor-pointer font-medium">How to get the file from Alior Bank</summary>
   <ol class="text-muted-foreground mt-3 list-decimal space-y-1 pl-5">
     <li>Sign in on Alior Bank’s website in a desktop browser.</li>

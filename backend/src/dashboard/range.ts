@@ -1,4 +1,4 @@
-export const RANGES = ['1m', '3m', '6m', '1y', '3y', 'all'] as const;
+export const RANGES = ['month', '1m', '3m', '6m', '1y', '3y', 'all'] as const;
 export const BUCKETS = ['day', 'week', 'month'] as const;
 
 export type Range = (typeof RANGES)[number];
@@ -24,9 +24,14 @@ const BUCKET_OF = {
 /**
  * The period that a range covers, up to today. It starts where a bucket starts
  * (Monday, or the 1st), so that the first bar of a chart is a whole one.
+ * `month` is the current month by days.
  * `all` starts at `oldest`, the first day there is data for.
  */
 export function periodOf(range: Range, today: string, oldest?: string): Period {
+  if (range === 'month') {
+    return { from: startOfMonth(today), to: today, bucket: 'day' };
+  }
+
   if (range === 'all') {
     const first = oldest && oldest < today ? oldest : today;
     const bucket =

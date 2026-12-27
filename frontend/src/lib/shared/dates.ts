@@ -30,3 +30,41 @@ const timeFormatter = new Intl.DateTimeFormat(undefined, {
 export function formatDateTime(timestamp: string): string {
   return timeFormatter.format(new Date(timestamp));
 }
+
+const dayAndMonth = new Intl.DateTimeFormat(undefined, {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+
+/** "5 Dec", for places where the year is plain. */
+export function formatDay(date: string): string {
+  return dayAndMonth.format(new Date(`${date}T00:00:00Z`));
+}
+
+/** "1 – 26 Nov" */
+export function formatDays(from: string, to: string): string {
+  return dayAndMonth.formatRange(new Date(`${from}T00:00:00Z`), new Date(`${to}T00:00:00Z`));
+}
+
+/** The name of a date's month, or of another part of it. */
+export function formatPart(date: string, options: Intl.DateTimeFormatOptions): string {
+  return new Intl.DateTimeFormat(undefined, { ...options, timeZone: 'UTC' }).format(
+    new Date(`${date}T00:00:00Z`),
+  );
+}
+
+export function addDays(date: string, days: number): string {
+  const result = new Date(`${date}T00:00:00Z`);
+  result.setUTCDate(result.getUTCDate() + days);
+
+  return result.toISOString().slice(0, 10);
+}
+
+/** The 1st of the month that many months after the date's own. */
+export function addMonths(date: string, months: number): string {
+  const result = new Date(`${date.slice(0, 7)}-01T00:00:00Z`);
+  result.setUTCMonth(result.getUTCMonth() + months);
+
+  return result.toISOString().slice(0, 10);
+}

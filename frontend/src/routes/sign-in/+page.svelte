@@ -11,7 +11,7 @@
 </svelte:head>
 
 <main class="flex min-h-dvh items-center justify-center p-4">
-  <div class="bg-card flex w-full max-w-xs flex-col items-center gap-5 rounded-lg border p-6">
+  <div class="bg-card flex w-full max-w-xs flex-col items-center gap-5 rounded-xl p-6">
     <img src="/logo.svg" alt="" class="size-12" />
     <h1 class="text-base font-bold tracking-[0.2em]">BILLERIZER</h1>
     {#if error}

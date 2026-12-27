@@ -24,7 +24,7 @@
   {@attach open}
   {onclose}
   aria-labelledby={titleId}
-  class="bg-card text-foreground m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md rounded-lg border p-5 backdrop:bg-black/60"
+  class="bg-card text-foreground m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md rounded-xl p-5 backdrop:bg-black/60"
 >
   <h2 id={titleId} class="mb-4 text-base font-semibold">{title}</h2>
   {@render children()}

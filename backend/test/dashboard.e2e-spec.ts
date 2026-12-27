@@ -1,93 +1,22 @@
-import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { App } from 'supertest/types.js';
-import { findSeedUser, seedDatabase } from '../src/database/seed-data.js';
-import { GRACE, signIn, type Browser } from './sign-in.js';
-import { createTestApp } from './test-app.js';
-
-// Seeded on this day, a user has EUR data from June 2025 to May 2026: each
-// month a 2100 salary on the 25th and 1145 to 1190 of expenses.
-const NOW = new Date('2026-06-15T12:00:00Z');
+import { createDashboardData } from './dashboard-data.js';
 
 describe('Dashboard (e2e)', () => {
-  let app: INestApplication<App>;
-  let ada: Browser;
-  let grace: Browser;
+  let data: Awaited<ReturnType<typeof createDashboardData>>;
+  let app: (typeof data)['app'];
+  let ada: (typeof data)['ada'];
+  let grace: (typeof data)['grace'];
+  let get: (typeof data)['get'];
   let main: string;
   let dollars: string;
-  const ids: Record<string, string> = {};
-  const get = async (path: string, query: object = {}, user = ada) => {
-    const { body } = await user
-      .get(`/api/dashboard/${path}`)
-      .query(query)
-      .expect(200);
-    return body;
-  };
-  const add = (fields: object) =>
-    ada
-      .post('/api/transactions')
-      .send({ accountId: main, title: 'Extra', ...fields })
-      .expect(201);
+  let ids: Record<string, string>;
 
   beforeAll(async () => {
-    // Only the date is faked: timers and the database keep running.
-    vi.useFakeTimers({ toFake: ['Date'], now: NOW });
-    const context = await createTestApp();
-    app = context.app;
-    ada = await signIn(app);
-    const user = await findSeedUser(context.db);
-    await seedDatabase(context.db, user.id, NOW);
-    grace = await signIn(app, GRACE);
-
-    const accounts = await ada.get('/api/accounts').expect(200);
-    main = accounts.body[0].id;
-    const categories = await ada.get('/api/categories').expect(200);
-    for (const { id, name } of categories.body) ids[name] = id;
-    for (const name of ['Travel', 'Health']) {
-      const { body } = await ada
-        .post('/api/categories')
-        .send({ name, color: 'blue' })
-        .expect(201);
-      ids[name] = body.id;
-    }
-    const usd = await ada
-      .post('/api/accounts')
-      .send({
-        name: 'Dollars',
-        currency: 'USD',
-        openingBalance: '100',
-        openingDate: '2026-06-01',
-      })
-      .expect(201);
-    dollars = usd.body.id;
-
-    // This month: six categories and one expense without any.
-    await add({ amount: '1000', bookedOn: '2026-06-02' });
-    const spending = [
-      ['Rent', '-500', '2026-06-01'],
-      ['Travel', '-200', '2026-06-03'],
-      ['Groceries', '-90', '2026-06-04'],
-      ['Fun', '-40', '2026-06-08'],
-      ['Utilities', '-30', '2026-06-09'],
-      ['Health', '-20', '2026-06-10'],
-      [undefined, '-15', '2026-06-15'],
-    ];
-    for (const [name, amount, bookedOn] of spending) {
-      await add({ amount, bookedOn, categoryId: name && ids[name] });
-    }
-    // Last month, in a week where "rest" outweighs a named category.
-    await add({
-      amount: '-25',
-      bookedOn: '2026-05-20',
-      categoryId: ids.Health,
-    });
-    await add({ accountId: dollars, amount: '-25.50', bookedOn: '2026-06-05' });
+    data = await createDashboardData();
+    ({ app, ada, grace, get, main, dollars, ids } = data);
   });
 
-  afterAll(async () => {
-    vi.useRealTimers();
-    await app.close();
-  });
+  afterAll(() => data.close());
 
   it('sums up balances and this month, per currency', async () => {
     const body = await get('summary');
@@ -113,6 +42,8 @@ describe('Dashboard (e2e)', () => {
         net: '-1114.00',
       },
       change: { moneyIn: '1000.00', moneyOut: '219.00', net: '1219.00' },
+      // No money had come in by 15 May. 219 of 1114.
+      changePercent: { moneyIn: null, moneyOut: '19.7' },
       // 6 per month from January to May, one more in May and 8 in June.
       transactionsThisYear: 39,
       biggestExpense: { amount: '-500.00', bookedOn: '2026-06-01' },
@@ -204,10 +135,12 @@ describe('Dashboard (e2e)', () => {
     // The week of 6 April has no seeded expense but Power on the 8th.
     expect(eur.buckets[3]).toEqual({
       date: '2026-04-06',
+      total: '-76.00',
       amounts: [{ key: ids.Utilities, amount: '-76.00' }],
     });
     expect(eur.buckets[9]).toEqual({
       date: '2026-05-18',
+      total: '-46.00',
       amounts: [
         { key: 'rest', amount: '-25.00' },
         { key: ids.Fun, amount: '-21.00' },
@@ -216,12 +149,45 @@ describe('Dashboard (e2e)', () => {
     // The week of 8 June: Fun, Utilities and Health.
     expect(eur.buckets[12]).toEqual({
       date: '2026-06-08',
+      total: '-90.00',
       amounts: [
         { key: ids.Fun, amount: '-40.00' },
         { key: ids.Utilities, amount: '-30.00' },
         { key: 'rest', amount: '-20.00' },
       ],
     });
+  });
+
+  it('covers this month by days', async () => {
+    const body = await get('category-history', {
+      range: 'month',
+      accountId: main,
+    });
+    expect(body).toMatchObject({
+      bucket: 'day',
+      from: '2026-06-01',
+      to: '2026-06-15',
+    });
+    const [eur] = body.currencies;
+    expect(eur.total).toBe('-895.00');
+    expect(eur.buckets).toHaveLength(15);
+    expect(eur.buckets[0]).toMatchObject({
+      date: '2026-06-01',
+      total: '-500.00',
+    });
+    expect(eur.buckets[1]).toEqual({
+      date: '2026-06-02',
+      total: '0.00',
+      amounts: [],
+    });
+    // 500 of 895.
+    expect(eur.categories[0]).toMatchObject({ name: 'Rent', percent: '55.9' });
+
+    for (const path of ['balance-history', 'category-distribution']) {
+      expect(await get(path, { range: 'month' })).toMatchObject({
+        from: '2026-06-01',
+      });
+    }
   });
 
   it("shows nothing of another user's data", async () => {
@@ -231,6 +197,10 @@ describe('Dashboard (e2e)', () => {
       currencies: [],
     };
     expect(await get('summary', {}, grace)).toEqual(empty);
+    const flows = await get('monthly-flows', { accountId: main }, grace);
+    expect(flows).toEqual({ currencies: [] });
+    const days = { from: '2026-01-01', to: '2026-12-31', accountId: main };
+    expect(await get('daily-totals', days, grace)).toEqual({ days: [] });
     expect(await get('summary', { accountId: main }, grace)).toEqual(empty);
     for (const path of [
       'balance-history',

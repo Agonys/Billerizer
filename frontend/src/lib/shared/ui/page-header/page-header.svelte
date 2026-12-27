@@ -15,6 +15,6 @@
 </svelte:head>
 
 <header class="flex min-h-8 items-center justify-between gap-4">
-  <h1 class="text-lg font-semibold">{title}</h1>
+  <h1 class="text-2xl font-bold">{title}</h1>
   {@render actions?.()}
 </header>

@@ -196,6 +196,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/dashboard/monthly-flows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_monthlyFlows"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard/daily-totals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_dailyTotals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/dashboard/balance-history": {
         parameters: {
             query?: never;
@@ -377,9 +409,10 @@ export interface components {
             amount: string;
             bookedOn: string;
         };
-        CategoryAmountResponse: {
+        CategoryShareResponse: {
             /** @enum {string|null} */
             color: "red" | "orange" | "amber" | "green" | "teal" | "blue" | "violet" | "pink" | "slate" | null;
+            percent: string;
             key: string;
             name: string | null;
             amount: string;
@@ -389,14 +422,19 @@ export interface components {
             moneyOut: string;
             net: string;
         };
+        ChangePercentResponse: {
+            moneyIn: string | null;
+            moneyOut: string | null;
+        };
         CurrencySummaryResponse: {
             biggestExpense: components["schemas"]["BiggestExpenseResponse"] | null;
-            topCategory: components["schemas"]["CategoryAmountResponse"] | null;
+            topCategory: components["schemas"]["CategoryShareResponse"] | null;
             currency: string;
             balance: string;
             thisMonth: components["schemas"]["FlowResponse"];
             lastMonthToDate: components["schemas"]["FlowResponse"];
             change: components["schemas"]["FlowResponse"];
+            changePercent: components["schemas"]["ChangePercentResponse"];
             transactionsThisYear: number;
             averageDailySpend: string;
             savingsRate: string | null;
@@ -405,6 +443,27 @@ export interface components {
             comparedPeriod: components["schemas"]["ComparedPeriodResponse"];
             accounts: components["schemas"]["AccountBalanceResponse"][];
             currencies: components["schemas"]["CurrencySummaryResponse"][];
+        };
+        MonthFlowResponse: {
+            month: string;
+            moneyIn: string;
+            moneyOut: string;
+            transactions: number;
+        };
+        CurrencyMonthsResponse: {
+            currency: string;
+            months: components["schemas"]["MonthFlowResponse"][];
+        };
+        MonthlyFlowsResponse: {
+            currencies: components["schemas"]["CurrencyMonthsResponse"][];
+        };
+        DayTotalResponse: {
+            date: string;
+            currency: string;
+            net: string;
+        };
+        DailyTotalsResponse: {
+            days: components["schemas"]["DayTotalResponse"][];
         };
         BalancePointResponse: {
             date: string;
@@ -416,7 +475,7 @@ export interface components {
         };
         BalanceHistoryResponse: {
             /** @enum {string} */
-            range: "1m" | "3m" | "6m" | "1y" | "3y" | "all";
+            range: "month" | "1m" | "3m" | "6m" | "1y" | "3y" | "all";
             /** @enum {string} */
             bucket: "day" | "week" | "month";
             currencies: components["schemas"]["CurrencyBalanceHistoryResponse"][];
@@ -426,11 +485,11 @@ export interface components {
         CurrencyDistributionResponse: {
             currency: string;
             total: string;
-            categories: components["schemas"]["CategoryAmountResponse"][];
+            categories: components["schemas"]["CategoryShareResponse"][];
         };
         CategoryDistributionResponse: {
             /** @enum {string} */
-            range: "1m" | "3m" | "6m" | "1y" | "3y" | "all";
+            range: "month" | "1m" | "3m" | "6m" | "1y" | "3y" | "all";
             /** @enum {string} */
             bucket: "day" | "week" | "month";
             currencies: components["schemas"]["CurrencyDistributionResponse"][];
@@ -443,17 +502,18 @@ export interface components {
         };
         CategoryBucketResponse: {
             date: string;
+            total: string;
             amounts: components["schemas"]["BucketAmountResponse"][];
         };
         CurrencyCategoryHistoryResponse: {
             currency: string;
             total: string;
-            categories: components["schemas"]["CategoryAmountResponse"][];
+            categories: components["schemas"]["CategoryShareResponse"][];
             buckets: components["schemas"]["CategoryBucketResponse"][];
         };
         CategoryHistoryResponse: {
             /** @enum {string} */
-            range: "1m" | "3m" | "6m" | "1y" | "3y" | "all";
+            range: "month" | "1m" | "3m" | "6m" | "1y" | "3y" | "all";
             /** @enum {string} */
             bucket: "day" | "week" | "month";
             currencies: components["schemas"]["CurrencyCategoryHistoryResponse"][];
@@ -933,10 +993,54 @@ export interface operations {
             };
         };
     };
+    DashboardController_monthlyFlows: {
+        parameters: {
+            query?: {
+                accountId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthlyFlowsResponse"];
+                };
+            };
+        };
+    };
+    DashboardController_dailyTotals: {
+        parameters: {
+            query: {
+                accountId?: string;
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyTotalsResponse"];
+                };
+            };
+        };
+    };
     DashboardController_balanceHistory: {
         parameters: {
             query: {
-                range: "1m" | "3m" | "6m" | "1y" | "3y" | "all";
+                range: "month" | "1m" | "3m" | "6m" | "1y" | "3y" | "all";
                 accountId?: string;
             };
             header?: never;
@@ -958,7 +1062,7 @@ export interface operations {
     DashboardController_categoryDistribution: {
         parameters: {
             query: {
-                range: "1m" | "3m" | "6m" | "1y" | "3y" | "all";
+                range: "month" | "1m" | "3m" | "6m" | "1y" | "3y" | "all";
                 accountId?: string;
             };
             header?: never;
@@ -980,7 +1084,7 @@ export interface operations {
     DashboardController_categoryHistory: {
         parameters: {
             query: {
-                range: "1m" | "3m" | "6m" | "1y" | "3y" | "all";
+                range: "month" | "1m" | "3m" | "6m" | "1y" | "3y" | "all";
                 accountId?: string;
             };
             header?: never;

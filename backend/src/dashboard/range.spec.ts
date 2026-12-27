@@ -10,6 +10,7 @@ describe('periodOf', () => {
   const today = '2026-12-15';
 
   it.each([
+    ['month', '2026-12-01', 'day'],
     ['1m', '2026-11-16', 'day'],
     // Back to the Monday of the week.
     ['3m', '2026-09-14', 'week'],

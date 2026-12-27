@@ -14,7 +14,7 @@
   let { categories, onedit, ondelete }: Props = $props();
 </script>
 
-<ul class="bg-card max-w-md divide-y rounded-lg border">
+<ul class="bg-card max-w-md divide-y rounded-xl">
   {#each categories as category (category.id)}
     <li class="flex items-center gap-3 py-1.5 pr-2 pl-4">
       <CategoryDot color={category.color} />

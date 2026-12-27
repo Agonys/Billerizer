@@ -46,7 +46,7 @@
   }
 </script>
 
-<form class="bg-card flex max-w-2xl flex-col gap-4 rounded-lg border p-4" onsubmit={upload}>
+<form class="bg-card flex max-w-2xl flex-col gap-4 rounded-xl p-4" onsubmit={upload}>
   <div class="flex flex-col gap-1.5">
     <Label for="import-file">Bank file (.har)</Label>
     <Input

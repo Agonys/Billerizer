@@ -65,6 +65,8 @@ export function monthlyFigures(
     changeIn: string;
     changeOut: string;
     changeNet: string;
+    changeInPercent: string | null;
+    changeOutPercent: string | null;
     transactionsThisYear: number;
     averageDailySpend: string;
     savingsRate: string | null;
@@ -106,6 +108,10 @@ export function monthlyFigures(
         (money_in - last_in)::text as "changeIn",
         (money_out - last_out)::text as "changeOut",
         (money_in + money_out - last_in - last_out)::text as "changeNet",
+        round(100 * abs(money_in - last_in) / nullif(last_in, 0), 1)::text
+          as "changeInPercent",
+        round(100 * abs(money_out - last_out) / nullif(abs(last_out), 0), 1)
+          ::text as "changeOutPercent",
         year_count as "transactionsThisYear",
         round(money_out / (${today}::date - ${monthStart}::date + 1), 2)::text
           as "averageDailySpend",

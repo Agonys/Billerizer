@@ -1,5 +1,5 @@
-// Amounts are decimal strings ("-12.50") from end to end. Never turn one into a number: floats
-// cannot hold money exactly. Intl formats the string itself.
+// Amounts are decimal strings ("-12.50") from end to end. Never turn one into a number to show it:
+// floats cannot hold money exactly. Intl formats the string itself, and the API does the adding up.
 
 interface Format {
   /** Shows + on money in, as well as − on money out. */
@@ -28,3 +28,15 @@ export function parseAmount(input: string): string | null {
 
   return /^-?\d{1,12}(\.\d{1,2})?$/.test(amount) ? amount : null;
 }
+
+/** `percent` is a decimal string of the API. */
+export function formatPercent(percent: string, locale?: string): string {
+  const options = { style: 'unit', unit: 'percent', maximumFractionDigits: 0 } as const;
+
+  return new Intl.NumberFormat(locale, options).format(percent as Intl.StringNumericLiteral);
+}
+
+export const withoutSign = (amount: string) => amount.replace(/^-/, '');
+
+/** Whether it is anything but zero. */
+export const hasAmount = (amount: string) => /[1-9]/.test(amount);

@@ -50,7 +50,11 @@
 {#if result}
   {const imported = $derived(result)}
   <ImportResult result={imported} accountName={accountName(imported.accountId)}>
-    <Button variant="outline" href="/" onclick={() => selectAccount(imported.accountId)}>
+    <Button
+      variant="outline"
+      href="/transactions"
+      onclick={() => selectAccount(imported.accountId)}
+    >
       See transactions
     </Button>
   </ImportResult>

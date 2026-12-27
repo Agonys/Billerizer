@@ -19,5 +19,5 @@
 <Toaster
   theme="dark"
   position="bottom-right"
-  style="--normal-bg: var(--card); --normal-border: var(--border); --normal-text: var(--foreground)"
+  style="--normal-bg: var(--muted); --normal-border: transparent; --normal-text: var(--foreground)"
 />

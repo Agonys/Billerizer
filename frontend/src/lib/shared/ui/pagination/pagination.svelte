@@ -19,7 +19,7 @@
 </script>
 
 <nav class="flex items-center justify-end gap-2" aria-label="Pages">
-  <p class="text-muted-foreground mr-2 text-sm tabular-nums">{first}–{last} of {total}</p>
+  <p class="text-muted-foreground mr-auto text-sm tabular-nums">{first}–{last} of {total}</p>
   <Button
     variant="outline"
     size="icon"

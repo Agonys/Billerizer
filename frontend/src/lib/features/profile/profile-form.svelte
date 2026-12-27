@@ -41,7 +41,7 @@
   }
 </script>
 
-<div class="bg-card flex max-w-md flex-col gap-5 rounded-lg border p-5">
+<div class="bg-card flex max-w-md flex-col gap-5 rounded-xl p-5">
   <div class="flex min-w-0 items-center gap-3">
     <UserAvatar name={user.displayName} url={user.avatarUrl} class="size-14 text-xl" />
     <div class="min-w-0">

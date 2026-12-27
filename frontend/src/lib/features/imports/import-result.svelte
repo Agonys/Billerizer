@@ -21,7 +21,7 @@
 
 <section
   role="status"
-  class="bg-card border-primary/50 flex max-w-2xl flex-col gap-3 rounded-lg border p-4"
+  class="bg-card border-primary flex max-w-2xl flex-col gap-3 rounded-xl border-t-3 p-4"
 >
   <h2 class="text-sm font-semibold break-words">
     Imported “{result.fileName}” into {accountName}

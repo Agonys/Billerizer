@@ -13,13 +13,13 @@ describe('parseFilters', () => {
 
 describe('listHref', () => {
   it('leaves the defaults out', () => {
-    expect(listHref(DEFAULT_FILTERS)).toBe('/');
+    expect(listHref(DEFAULT_FILTERS)).toBe('/transactions');
   });
 
   it('can be read back', () => {
     const filters = { ...DEFAULT_FILTERS, search: 'a & b', direction: 'out' as const, page: 3 };
 
-    expect(parse(listHref(filters).slice(2))).toEqual(filters);
+    expect(parse(listHref(filters).split('?')[1] ?? '')).toEqual(filters);
   });
 });
 

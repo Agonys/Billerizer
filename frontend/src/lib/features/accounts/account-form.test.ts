@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { accountProblem, initialAccountForm, toAccountBody } from './account-form.ts';
+import { formatDate } from '#lib/shared/dates.ts';
+import {
+  accountProblem,
+  initialAccountForm,
+  readableRefusal,
+  toAccountBody,
+} from './account-form.ts';
 
 const form = { ...initialAccountForm(), name: ' Private ', currency: 'PLN' };
 
@@ -19,5 +25,11 @@ describe('toAccountBody', () => {
       name: 'Private',
       openingBalance: '1000.5',
     });
+  });
+});
+
+describe('readableRefusal', () => {
+  it('writes the date like the rest of the app', () => {
+    expect(readableRefusal('Not after 2026-12-05')).toBe(`Not after ${formatDate('2026-12-05')}.`);
   });
 });

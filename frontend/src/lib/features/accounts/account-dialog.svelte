@@ -4,13 +4,17 @@
   import { untrack } from 'svelte';
   import { toast } from 'svelte-sonner';
   import { ApiError } from '#lib/shared/api/result.ts';
-  import { errorMessage } from '#lib/shared/api/error-message.ts';
   import { Button } from '#lib/shared/ui/button/index.ts';
   import CurrencySelect from '#lib/shared/ui/currency-select/currency-select.svelte';
   import { Input } from '#lib/shared/ui/input/index.ts';
   import { Label } from '#lib/shared/ui/label/index.ts';
   import Modal from '#lib/shared/ui/modal/modal.svelte';
-  import { accountProblem, initialAccountForm, toAccountBody } from './account-form.ts';
+  import {
+    accountProblem,
+    initialAccountForm,
+    readableRefusal,
+    toAccountBody,
+  } from './account-form.ts';
   import { createAccount, updateAccount } from './api.ts';
 
   interface Props {
@@ -57,10 +61,9 @@
       toast.success('Account saved');
       onclose();
     } catch (error) {
-      const isTaken = error instanceof ApiError && error.status === 409;
-      problem = isTaken
-        ? 'You already have an account with this name.'
-        : errorMessage(error, 'Could not save the account');
+      if (!(error instanceof ApiError)) problem = 'Could not save the account';
+      else if (error.status === 409) problem = 'You already have an account with this name.';
+      else problem = readableRefusal(error.message);
       isSaving = false;
     }
   }

@@ -2,12 +2,15 @@ import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { today } from '../common/today.js';
 import type { Database } from '../database/database.js';
-import type { RangeQuery } from './dashboard-query.dto.js';
+import { dailyTotals, monthlyFlows } from './activity.queries.js';
+import type { DaysQuery, RangeQuery } from './dashboard-query.dto.js';
 import {
   BalanceHistoryResponse,
   CategoryDistributionResponse,
   CategoryHistoryResponse,
   CurrencyCategoryHistoryResponse,
+  DailyTotalsResponse,
+  MonthlyFlowsResponse,
   SummaryResponse,
 } from './dashboard.dto.js';
 import { balancePoints, categorySpending } from './chart.queries.js';
@@ -15,6 +18,7 @@ import type { Scope } from './query-scope.js';
 import {
   bucketDates,
   lastMonthToDate,
+  monthsBefore,
   periodOf,
   startOfMonth,
   startOfYear,
@@ -86,6 +90,10 @@ export class DashboardService {
           moneyIn: row.changeIn,
           moneyOut: row.changeOut,
           net: row.changeNet,
+        },
+        changePercent: {
+          moneyIn: row.changeInPercent,
+          moneyOut: row.changeOutPercent,
         },
         transactionsThisYear: row.transactionsThisYear,
         biggestExpense: expense
@@ -160,6 +168,42 @@ export class DashboardService {
     return { range, ...period, currencies };
   }
 
+  async monthlyFlows(
+    userId: string,
+    accountId?: string,
+  ): Promise<MonthlyFlowsResponse> {
+    const now = today();
+    const from = monthsBefore(startOfMonth(now), 11);
+    const rows = await monthlyFlows(
+      this.db,
+      { userId, accountId },
+      { from, to: now },
+    );
+
+    const currencies = [...byCurrency(rows)].map(([currency, months]) => ({
+      currency,
+      months: months.map(({ month, moneyIn, moneyOut, transactions }) => ({
+        month,
+        moneyIn,
+        moneyOut,
+        transactions,
+      })),
+    }));
+    return { currencies };
+  }
+
+  async dailyTotals(
+    userId: string,
+    { from, to, accountId }: DaysQuery,
+  ): Promise<DailyTotalsResponse> {
+    const days = await dailyTotals(
+      this.db,
+      { userId, accountId },
+      { from, to },
+    );
+    return { days };
+  }
+
   private async period(
     scope: Scope,
     range: RangeQuery['range'],
@@ -178,13 +222,20 @@ export class DashboardService {
 
     return [...byCurrency(rows)].map(([currency, own]) => ({
       currency,
-      total: own.find(({ key }) => key === null)?.amount ?? '0.00',
-      categories: own.flatMap(({ key, name, color, date, amount }) =>
-        key !== null && date === null ? [{ key, name, color, amount }] : [],
+      total:
+        own.find(({ key, date }) => key === null && date === null)?.amount ??
+        '0.00',
+      categories: own.flatMap(({ key, name, color, date, amount, percent }) =>
+        key !== null && date === null && percent !== null
+          ? [{ key, name, color, amount, percent }]
+          : [],
       ),
       // The rows are sorted by amount, so each bucket's are too.
       buckets: dates.map((day) => ({
         date: day,
+        total:
+          own.find(({ key, date }) => key === null && date === day)?.amount ??
+          '0.00',
         amounts: own.flatMap(({ key, date, amount }) =>
           key !== null && date === day ? [{ key, amount }] : [],
         ),

@@ -1,95 +1,101 @@
+<!-- The dashboard. Each widget loads what it shows and fits whatever width it is given. -->
 <script lang="ts">
-  import type { Schemas } from '@billerizer/api-client';
-  import Plus from '@lucide/svelte/icons/plus';
-  import { refreshAll } from '$app/navigation';
-  import { deleteTransaction } from '#lib/features/transactions/api.ts';
-  import { isFiltered, listHref, PAGE_SIZE } from '#lib/features/transactions/filters.ts';
-  import TransactionDialog from '#lib/features/transactions/transaction-dialog.svelte';
-  import TransactionFilters from '#lib/features/transactions/transaction-filters.svelte';
-  import TransactionTable from '#lib/features/transactions/transaction-table.svelte';
-  import { formatDate } from '#lib/shared/dates.ts';
-  import { formatMoney } from '#lib/shared/money.ts';
+  import Calendar from '#lib/features/dashboard/calendar.svelte';
+  import { findCurrency, selectCurrency } from '#lib/features/dashboard/currency.svelte.ts';
+  import Distribution from '#lib/features/dashboard/distribution.svelte';
+  import { buildFindings } from '#lib/features/dashboard/findings.ts';
+  import RecentTransactions from '#lib/features/dashboard/recent-transactions.svelte';
+  import SpendingChart from '#lib/features/dashboard/spending-chart.svelte';
+  import StatCards from '#lib/features/dashboard/stat-cards.svelte';
+  import { DEFAULT_FILTERS, listHref } from '#lib/features/transactions/filters.ts';
+  import { openNewTransaction } from '#lib/features/transactions/new-transaction.svelte.ts';
+  import { today } from '#lib/shared/dates.ts';
   import { Button } from '#lib/shared/ui/button/index.ts';
-  import ConfirmDialog from '#lib/shared/ui/confirm-dialog/confirm-dialog.svelte';
+  import CatCard from '#lib/shared/ui/cat-card/cat-card.svelte';
   import EmptyState from '#lib/shared/ui/empty-state/empty-state.svelte';
   import PageHeader from '#lib/shared/ui/page-header/page-header.svelte';
-  import Pagination from '#lib/shared/ui/pagination/pagination.svelte';
+  import Segmented from '#lib/shared/ui/segmented/segmented.svelte';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
 
-  let isAdding = $state(false);
-  let edited = $state<Schemas['TransactionResponse']>();
-  let deleted = $state<Schemas['TransactionResponse']>();
+  const summary = $derived(data.accountSummary);
+  const figures = $derived(findCurrency(summary));
+  const accountId = $derived(data.selectedAccount?.id);
+  const currencyOptions = $derived(
+    summary.currencies.map(({ currency }) => ({ value: currency, label: currency })),
+  );
 
-  function describe({ accountId, amount, bookedOn, title }: Schemas['TransactionResponse']) {
-    const currency = data.accounts.find((account) => account.id === accountId)?.currency;
-    const money = currency ? formatMoney(amount, currency, { isSigned: true }) : amount;
-    return `“${title}”, ${money} on ${formatDate(bookedOn)}. This can’t be undone.`;
+  // The same days and direction as the finding's figure.
+  function categoryHref(categoryId: string) {
+    const to = today();
+    const from = `${to.slice(0, 8)}01`;
+    return listHref({ ...DEFAULT_FILTERS, categoryId, from, to, direction: 'out' });
   }
+
+  const findings = $derived(
+    figures ? buildFindings({ ...summary, currencies: [figures] }, { categoryHref }) : [],
+  );
 </script>
 
-<PageHeader title="Transactions">
+<PageHeader title="Dashboard">
   {#snippet actions()}
-    <Button onclick={() => (isAdding = true)}><Plus /> Add transaction</Button>
+    {#if figures && currencyOptions.length > 1}
+      <div class="flex items-center gap-2">
+        <span class="text-muted-foreground text-xs">Totals in</span>
+        <Segmented
+          label="Currency of the totals"
+          options={currencyOptions}
+          bind:value={() => figures.currency, selectCurrency}
+        />
+      </div>
+    {/if}
   {/snippet}
 </PageHeader>
 
-{#if data.transactions.total === 0 && !isFiltered(data.filters)}
-  <EmptyState
-    message={data.selectedAccount
-      ? `No transactions in ${data.selectedAccount.name} yet.`
-      : 'No transactions yet. Add your first one.'}
-  >
-    <Button onclick={() => (isAdding = true)}>Add transaction</Button>
+{#if !figures}
+  <EmptyState message="Nothing to show yet. Add your first transaction or import your bank’s.">
+    <div class="flex gap-2">
+      <Button onclick={() => openNewTransaction()}>Add transaction</Button>
+      <Button variant="secondary" href="/import">Import</Button>
+    </div>
   </EmptyState>
 {:else}
-  <TransactionFilters filters={data.filters} categories={data.categories} />
-
-  {#if data.transactions.total === 0}
-    <EmptyState message="No transactions match these filters." />
-  {:else}
-    <TransactionTable
-      transactions={data.transactions.items}
-      accounts={data.accounts}
-      categories={data.categories}
-      filters={data.filters}
-      showsAccount={!data.selectedAccount}
-      onedit={(transaction) => (edited = transaction)}
-      ondelete={(transaction) => (deleted = transaction)}
-    />
-    <Pagination
-      page={data.filters.page}
-      pageSize={PAGE_SIZE}
-      total={data.transactions.total}
-      href={(page) => listHref({ ...data.filters, page })}
-    />
-  {/if}
-{/if}
-
-{#if isAdding || edited}
-  <TransactionDialog
-    transaction={edited}
-    accounts={data.accounts}
-    categories={data.categories}
-    accountId={data.selectedAccount?.id}
-    onsaved={refreshAll}
-    onclose={() => {
-      isAdding = false;
-      edited = undefined;
-    }}
+  <StatCards
+    {figures}
+    comparedPeriod={summary.comparedPeriod}
+    account={data.selectedAccount}
+    version={summary}
   />
-{/if}
 
-{#if deleted}
-  {const transaction = $derived(deleted)}
-  <ConfirmDialog
-    title="Delete transaction?"
-    message={describe(transaction)}
-    onconfirm={async () => {
-      await deleteTransaction(transaction.id);
-      await refreshAll();
-    }}
-    onclose={() => (deleted = undefined)}
-  />
+  <div class="@container">
+    <div class="grid items-start gap-4 @4xl:grid-cols-[minmax(0,1fr)_21rem]">
+      <div class="flex min-w-0 flex-col gap-4">
+        <SpendingChart currency={figures.currency} {accountId} version={summary} />
+        <!-- Side by side when both have room; the donut takes it all if the cat has nothing. -->
+        <div class="flex flex-wrap items-start gap-4">
+          <CatCard {findings} class="min-w-0 flex-[1_1_20rem]" />
+          <div class="min-w-0 flex-[1_1_18rem]">
+            <Distribution currency={figures.currency} {accountId} version={summary} />
+          </div>
+        </div>
+      </div>
+      <div class="flex min-w-0 flex-col gap-4">
+        <Calendar
+          accounts={data.accounts}
+          categories={data.categories}
+          {accountId}
+          version={summary}
+          onadd={openNewTransaction}
+        />
+        <RecentTransactions
+          accounts={data.accounts}
+          categories={data.categories}
+          {accountId}
+          allHref={listHref(DEFAULT_FILTERS)}
+          version={summary}
+        />
+      </div>
+    </div>
+  </div>
 {/if}

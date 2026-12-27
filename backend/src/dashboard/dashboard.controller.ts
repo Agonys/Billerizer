@@ -1,10 +1,16 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { CurrentUserId } from '../common/current-user.decorator.js';
-import { DashboardQuery, RangeQuery } from './dashboard-query.dto.js';
+import {
+  DashboardQuery,
+  DaysQuery,
+  RangeQuery,
+} from './dashboard-query.dto.js';
 import {
   BalanceHistoryResponse,
   CategoryDistributionResponse,
   CategoryHistoryResponse,
+  DailyTotalsResponse,
+  MonthlyFlowsResponse,
   SummaryResponse,
 } from './dashboard.dto.js';
 import { DashboardService } from './dashboard.service.js';
@@ -19,6 +25,22 @@ export class DashboardController {
     @Query() query: DashboardQuery,
   ): Promise<SummaryResponse> {
     return this.dashboard.summary(userId, query.accountId);
+  }
+
+  @Get('monthly-flows')
+  monthlyFlows(
+    @CurrentUserId() userId: string,
+    @Query() query: DashboardQuery,
+  ): Promise<MonthlyFlowsResponse> {
+    return this.dashboard.monthlyFlows(userId, query.accountId);
+  }
+
+  @Get('daily-totals')
+  dailyTotals(
+    @CurrentUserId() userId: string,
+    @Query() query: DaysQuery,
+  ): Promise<DailyTotalsResponse> {
+    return this.dashboard.dailyTotals(userId, query);
   }
 
   @Get('balance-history')

@@ -5,16 +5,17 @@
 
 :root {
   color-scheme: dark;
-  --background: #0f0f11;
-  --foreground: #e4e4e7;
-  --card: #151518;
-  --sidebar: #151518;
-  --muted: #212126;
-  --muted-foreground: #9f9fa9;
-  --secondary: #212126;
-  --secondary-foreground: #e4e4e7;
-  --border: #29292f;
-  --input: #3a3a42;
+  /* No outlines around surfaces: navy shades set them apart, and fields are filled. */
+  --background: #0f1424;
+  --foreground: #f2f2f5;
+  --card: #1a2136;
+  --sidebar: #0f1424;
+  --muted: #252e48;
+  --muted-foreground: #a3abc4;
+  --secondary: #252e48;
+  --secondary-foreground: #f2f2f5;
+  --border: #2b3552;
+  --input: #252e48;
   --primary: #b381f8;
   --primary-foreground: #17111f;
   --ring: #b381f8;

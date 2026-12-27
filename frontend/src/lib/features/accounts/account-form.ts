@@ -1,5 +1,5 @@
 import type { Schemas } from '@billerizer/api-client';
-import { isDate, today } from '#lib/shared/dates.ts';
+import { formatDate, isDate, today } from '#lib/shared/dates.ts';
 import { parseAmount } from '#lib/shared/money.ts';
 
 /** What the fields hold, as typed. */
@@ -37,4 +37,9 @@ export function toAccountBody(form: AccountForm): Schemas['CreateAccountDto'] {
     openingBalance: parseAmount(form.openingBalance) ?? '',
     openingDate: form.openingDate,
   };
+}
+
+/** The API names days as YYYY-MM-DD, such as in why an opening date is too late. */
+export function readableRefusal(message: string): string {
+  return `${message.replace(/\d{4}-\d{2}-\d{2}/g, formatDate)}.`;
 }

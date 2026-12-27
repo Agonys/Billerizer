@@ -12,3 +12,16 @@ export const CATEGORY_COLORS = {
   pink: 'bg-pink-400',
   slate: 'bg-slate-400',
 } satisfies Record<Schemas['CategoryResponse']['color'], string>;
+
+/** The same swatches for the lines of an SVG. */
+export const CATEGORY_STROKES = {
+  red: 'stroke-red-400',
+  orange: 'stroke-orange-400',
+  amber: 'stroke-amber-300',
+  green: 'stroke-green-400',
+  teal: 'stroke-teal-400',
+  blue: 'stroke-blue-400',
+  violet: 'stroke-violet-400',
+  pink: 'stroke-pink-400',
+  slate: 'stroke-slate-400',
+} satisfies Record<Schemas['CategoryResponse']['color'], string>;
