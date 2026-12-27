@@ -8,6 +8,7 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { AccountsService } from '../accounts/accounts.service.js';
 import type { PageQuery } from '../common/pagination.dto.js';
+import { today } from '../common/today.js';
 import type { Database, DatabaseTransaction } from '../database/database.js';
 import { importBatches } from '../database/schema/import-batch.js';
 import { transactions } from '../database/schema/transaction.js';
@@ -54,9 +55,6 @@ const columns = {
 
 const owned = (userId: string, id: string) =>
   and(eq(importBatches.id, id), eq(importBatches.userId, userId));
-
-/** Today in the server's time zone, as YYYY-MM-DD. */
-const today = () => new Intl.DateTimeFormat('en-CA').format(new Date());
 
 @Injectable()
 export class ImportsService {

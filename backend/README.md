@@ -70,7 +70,18 @@ Signing up creates no account. The first transaction can bring one along, named 
 balance is calculated backwards from the current one.
 
 A transaction dated before its account's start date moves the start date back and adjusts the
-opening balance, so that today's balance stays the same.
+opening balance, so that today's balance stays the same. Editing an account refuses a start date
+after its first transaction.
+
+An account's current balance is its opening balance plus all of its transactions.
+
+### Dashboard
+
+Four read-only endpoints under `/api/dashboard`: `summary`, `balance-history`,
+`category-distribution` and `category-history`. All take an optional `accountId`; the last three need
+`range` (`1m`, `3m`, `6m`, `1y`, `3y` or `all`). Figures are per currency and everything but the
+current balance stops at today. `summary` compares this month so far with last month up to the same
+day (`comparedPeriod`), or with all of it on the last day of a month. Transfers between your own accounts count like other transactions.
 
 ### Importing from your bank
 

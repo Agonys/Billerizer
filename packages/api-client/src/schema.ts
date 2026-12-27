@@ -180,6 +180,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/dashboard/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard/balance-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_balanceHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard/category-distribution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_categoryDistribution"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard/category-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_categoryHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -296,6 +360,105 @@ export interface components {
             total: number;
             page: number;
             pageSize: number;
+        };
+        ComparedPeriodResponse: {
+            from: string;
+            to: string;
+        };
+        AccountBalanceResponse: {
+            id: string;
+            name: string;
+            currency: string;
+            balance: string;
+        };
+        BiggestExpenseResponse: {
+            id: string;
+            title: string;
+            amount: string;
+            bookedOn: string;
+        };
+        CategoryAmountResponse: {
+            /** @enum {string|null} */
+            color: "red" | "orange" | "amber" | "green" | "teal" | "blue" | "violet" | "pink" | "slate" | null;
+            key: string;
+            name: string | null;
+            amount: string;
+        };
+        FlowResponse: {
+            moneyIn: string;
+            moneyOut: string;
+            net: string;
+        };
+        CurrencySummaryResponse: {
+            biggestExpense: components["schemas"]["BiggestExpenseResponse"] | null;
+            topCategory: components["schemas"]["CategoryAmountResponse"] | null;
+            currency: string;
+            balance: string;
+            thisMonth: components["schemas"]["FlowResponse"];
+            lastMonthToDate: components["schemas"]["FlowResponse"];
+            change: components["schemas"]["FlowResponse"];
+            transactionsThisYear: number;
+            averageDailySpend: string;
+            savingsRate: string | null;
+        };
+        SummaryResponse: {
+            comparedPeriod: components["schemas"]["ComparedPeriodResponse"];
+            accounts: components["schemas"]["AccountBalanceResponse"][];
+            currencies: components["schemas"]["CurrencySummaryResponse"][];
+        };
+        BalancePointResponse: {
+            date: string;
+            balance: string;
+        };
+        CurrencyBalanceHistoryResponse: {
+            currency: string;
+            points: components["schemas"]["BalancePointResponse"][];
+        };
+        BalanceHistoryResponse: {
+            /** @enum {string} */
+            range: "1m" | "3m" | "6m" | "1y" | "3y" | "all";
+            /** @enum {string} */
+            bucket: "day" | "week" | "month";
+            currencies: components["schemas"]["CurrencyBalanceHistoryResponse"][];
+            from: string;
+            to: string;
+        };
+        CurrencyDistributionResponse: {
+            currency: string;
+            total: string;
+            categories: components["schemas"]["CategoryAmountResponse"][];
+        };
+        CategoryDistributionResponse: {
+            /** @enum {string} */
+            range: "1m" | "3m" | "6m" | "1y" | "3y" | "all";
+            /** @enum {string} */
+            bucket: "day" | "week" | "month";
+            currencies: components["schemas"]["CurrencyDistributionResponse"][];
+            from: string;
+            to: string;
+        };
+        BucketAmountResponse: {
+            key: string;
+            amount: string;
+        };
+        CategoryBucketResponse: {
+            date: string;
+            amounts: components["schemas"]["BucketAmountResponse"][];
+        };
+        CurrencyCategoryHistoryResponse: {
+            currency: string;
+            total: string;
+            categories: components["schemas"]["CategoryAmountResponse"][];
+            buckets: components["schemas"]["CategoryBucketResponse"][];
+        };
+        CategoryHistoryResponse: {
+            /** @enum {string} */
+            range: "1m" | "3m" | "6m" | "1y" | "3y" | "all";
+            /** @enum {string} */
+            bucket: "day" | "week" | "month";
+            currencies: components["schemas"]["CurrencyCategoryHistoryResponse"][];
+            from: string;
+            to: string;
         };
     };
     responses: never;
@@ -746,6 +909,93 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    DashboardController_summary: {
+        parameters: {
+            query?: {
+                accountId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SummaryResponse"];
+                };
+            };
+        };
+    };
+    DashboardController_balanceHistory: {
+        parameters: {
+            query: {
+                range: "1m" | "3m" | "6m" | "1y" | "3y" | "all";
+                accountId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BalanceHistoryResponse"];
+                };
+            };
+        };
+    };
+    DashboardController_categoryDistribution: {
+        parameters: {
+            query: {
+                range: "1m" | "3m" | "6m" | "1y" | "3y" | "all";
+                accountId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryDistributionResponse"];
+                };
+            };
+        };
+    };
+    DashboardController_categoryHistory: {
+        parameters: {
+            query: {
+                range: "1m" | "3m" | "6m" | "1y" | "3y" | "all";
+                accountId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryHistoryResponse"];
+                };
             };
         };
     };

@@ -682,6 +682,178 @@
           "Imports"
         ]
       }
+    },
+    "/api/dashboard/summary": {
+      "get": {
+        "operationId": "DashboardController_summary",
+        "parameters": [
+          {
+            "name": "accountId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Dashboard"
+        ]
+      }
+    },
+    "/api/dashboard/balance-history": {
+      "get": {
+        "operationId": "DashboardController_balanceHistory",
+        "parameters": [
+          {
+            "name": "range",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1m",
+                "3m",
+                "6m",
+                "1y",
+                "3y",
+                "all"
+              ]
+            }
+          },
+          {
+            "name": "accountId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceHistoryResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Dashboard"
+        ]
+      }
+    },
+    "/api/dashboard/category-distribution": {
+      "get": {
+        "operationId": "DashboardController_categoryDistribution",
+        "parameters": [
+          {
+            "name": "range",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1m",
+                "3m",
+                "6m",
+                "1y",
+                "3y",
+                "all"
+              ]
+            }
+          },
+          {
+            "name": "accountId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryDistributionResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Dashboard"
+        ]
+      }
+    },
+    "/api/dashboard/category-history": {
+      "get": {
+        "operationId": "DashboardController_categoryHistory",
+        "parameters": [
+          {
+            "name": "range",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1m",
+                "3m",
+                "6m",
+                "1y",
+                "3y",
+                "all"
+              ]
+            }
+          },
+          {
+            "name": "accountId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryHistoryResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Dashboard"
+        ]
+      }
     }
   },
   "info": {
@@ -1120,6 +1292,453 @@
           "total",
           "page",
           "pageSize"
+        ]
+      },
+      "ComparedPeriodResponse": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      },
+      "AccountBalanceResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "balance": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "currency",
+          "balance"
+        ]
+      },
+      "BiggestExpenseResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          },
+          "bookedOn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "amount",
+          "bookedOn"
+        ]
+      },
+      "CategoryAmountResponse": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "nullable": true,
+            "enum": [
+              "red",
+              "orange",
+              "amber",
+              "green",
+              "teal",
+              "blue",
+              "violet",
+              "pink",
+              "slate"
+            ],
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "color",
+          "key",
+          "name",
+          "amount"
+        ]
+      },
+      "FlowResponse": {
+        "type": "object",
+        "properties": {
+          "moneyIn": {
+            "type": "string"
+          },
+          "moneyOut": {
+            "type": "string"
+          },
+          "net": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "moneyIn",
+          "moneyOut",
+          "net"
+        ]
+      },
+      "CurrencySummaryResponse": {
+        "type": "object",
+        "properties": {
+          "biggestExpense": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BiggestExpenseResponse"
+              }
+            ]
+          },
+          "topCategory": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CategoryAmountResponse"
+              }
+            ]
+          },
+          "currency": {
+            "type": "string"
+          },
+          "balance": {
+            "type": "string"
+          },
+          "thisMonth": {
+            "$ref": "#/components/schemas/FlowResponse"
+          },
+          "lastMonthToDate": {
+            "$ref": "#/components/schemas/FlowResponse"
+          },
+          "change": {
+            "$ref": "#/components/schemas/FlowResponse"
+          },
+          "transactionsThisYear": {
+            "type": "number"
+          },
+          "averageDailySpend": {
+            "type": "string"
+          },
+          "savingsRate": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "biggestExpense",
+          "topCategory",
+          "currency",
+          "balance",
+          "thisMonth",
+          "lastMonthToDate",
+          "change",
+          "transactionsThisYear",
+          "averageDailySpend",
+          "savingsRate"
+        ]
+      },
+      "SummaryResponse": {
+        "type": "object",
+        "properties": {
+          "comparedPeriod": {
+            "$ref": "#/components/schemas/ComparedPeriodResponse"
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountBalanceResponse"
+            }
+          },
+          "currencies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CurrencySummaryResponse"
+            }
+          }
+        },
+        "required": [
+          "comparedPeriod",
+          "accounts",
+          "currencies"
+        ]
+      },
+      "BalancePointResponse": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "balance": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "balance"
+        ]
+      },
+      "CurrencyBalanceHistoryResponse": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BalancePointResponse"
+            }
+          }
+        },
+        "required": [
+          "currency",
+          "points"
+        ]
+      },
+      "BalanceHistoryResponse": {
+        "type": "object",
+        "properties": {
+          "range": {
+            "enum": [
+              "1m",
+              "3m",
+              "6m",
+              "1y",
+              "3y",
+              "all"
+            ],
+            "type": "string"
+          },
+          "bucket": {
+            "enum": [
+              "day",
+              "week",
+              "month"
+            ],
+            "type": "string"
+          },
+          "currencies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CurrencyBalanceHistoryResponse"
+            }
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "range",
+          "bucket",
+          "currencies",
+          "from",
+          "to"
+        ]
+      },
+      "CurrencyDistributionResponse": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "total": {
+            "type": "string"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryAmountResponse"
+            }
+          }
+        },
+        "required": [
+          "currency",
+          "total",
+          "categories"
+        ]
+      },
+      "CategoryDistributionResponse": {
+        "type": "object",
+        "properties": {
+          "range": {
+            "enum": [
+              "1m",
+              "3m",
+              "6m",
+              "1y",
+              "3y",
+              "all"
+            ],
+            "type": "string"
+          },
+          "bucket": {
+            "enum": [
+              "day",
+              "week",
+              "month"
+            ],
+            "type": "string"
+          },
+          "currencies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CurrencyDistributionResponse"
+            }
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "range",
+          "bucket",
+          "currencies",
+          "from",
+          "to"
+        ]
+      },
+      "BucketAmountResponse": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "amount"
+        ]
+      },
+      "CategoryBucketResponse": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "amounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BucketAmountResponse"
+            }
+          }
+        },
+        "required": [
+          "date",
+          "amounts"
+        ]
+      },
+      "CurrencyCategoryHistoryResponse": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "total": {
+            "type": "string"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryAmountResponse"
+            }
+          },
+          "buckets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryBucketResponse"
+            }
+          }
+        },
+        "required": [
+          "currency",
+          "total",
+          "categories",
+          "buckets"
+        ]
+      },
+      "CategoryHistoryResponse": {
+        "type": "object",
+        "properties": {
+          "range": {
+            "enum": [
+              "1m",
+              "3m",
+              "6m",
+              "1y",
+              "3y",
+              "all"
+            ],
+            "type": "string"
+          },
+          "bucket": {
+            "enum": [
+              "day",
+              "week",
+              "month"
+            ],
+            "type": "string"
+          },
+          "currencies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CurrencyCategoryHistoryResponse"
+            }
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "range",
+          "bucket",
+          "currencies",
+          "from",
+          "to"
         ]
       }
     }

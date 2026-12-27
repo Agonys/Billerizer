@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, eq, gt, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, min, sql } from 'drizzle-orm';
 import { transactions } from '../database/schema/transaction.js';
 import type { Database, DatabaseTransaction } from '../database/database.js';
 import { accounts } from '../database/schema/account.js';
@@ -206,6 +206,9 @@ export class AccountsService {
     if (Object.values(dto).every((value) => value === undefined)) {
       throw new BadRequestException('Nothing to update');
     }
+    if (dto.openingDate) {
+      await this.assertNotAfterTransactions(userId, id, dto.openingDate);
+    }
 
     const [account] = await this.db
       .update(accounts)
@@ -214,6 +217,25 @@ export class AccountsService {
       .returning(columns);
     if (!account) throw new NotFoundException('Account not found');
     return account;
+  }
+
+  private async assertNotAfterTransactions(
+    userId: string,
+    id: string,
+    openingDate: string,
+  ): Promise<void> {
+    // Another user's account has no rows here, and then answers 404.
+    const [{ first }] = await this.db
+      .select({ first: min(transactions.bookedOn) })
+      .from(transactions)
+      .where(
+        and(eq(transactions.accountId, id), eq(transactions.userId, userId)),
+      );
+    if (first && openingDate > first) {
+      throw new BadRequestException(
+        `The opening date can't be later than ${first}, the date of the account's first transaction`,
+      );
+    }
   }
 
   private async assertHasNoAccount(

@@ -5,6 +5,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { AccountsModule } from './accounts/accounts.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CategoriesModule } from './categories/categories.module.js';
+import { DashboardModule } from './dashboard/dashboard.module.js';
 import { ImportsModule } from './imports/imports.module.js';
 import { TransactionsModule } from './transactions/transactions.module.js';
 
@@ -23,6 +24,7 @@ import { TransactionsModule } from './transactions/transactions.module.js';
     CategoriesModule,
     TransactionsModule,
     ImportsModule,
+    DashboardModule,
   ],
 })
 export class AppModule {}

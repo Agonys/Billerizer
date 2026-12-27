@@ -96,6 +96,31 @@ describe('Default account and start date (e2e)', () => {
     ]);
   });
 
+  it('refuses a start after the first transaction', async () => {
+    const id = await addAccount('Main', '2026-01-01');
+    const patch = (fields: object) =>
+      ada.patch(`/api/accounts/${id}`).send(fields);
+    // Without transactions any date will do.
+    await patch({ openingDate: '2026-04-01' }).expect(200);
+    await add({ accountId: id, bookedOn: '2026-03-10' }).expect(201);
+    await add({ accountId: id, bookedOn: '2026-03-20' }).expect(201);
+
+    const { body } = await patch({
+      name: 'Renamed',
+      openingDate: '2026-03-11',
+    }).expect(400);
+
+    expect(body.message).toBe(
+      "The opening date can't be later than 2026-03-10, the date of the account's first transaction",
+    );
+    // Nothing else of the refused change is saved.
+    expect(await accounts()).toMatchObject([
+      { name: 'Main', openingDate: '2026-03-10' },
+    ]);
+    await patch({ openingDate: '2026-03-10' }).expect(200);
+    await patch({ openingDate: '2026-01-01' }).expect(200);
+  });
+
   it('wants exactly one of accountId and defaultAccount', async () => {
     await add({}).expect(400);
     const accountId = await addAccount('Main', '2026-01-01');
