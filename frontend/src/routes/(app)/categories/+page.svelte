@@ -63,7 +63,7 @@
   {const category = $derived(deleted)}
   <ConfirmDialog
     title="Delete category?"
-    message="“{category.name}” will be deleted. Its transactions stay, without a category."
+    message="“{category.name}” will be deleted. Its transactions and recurring payments stay, without a category."
     onconfirm={async () => {
       await deleteCategory(category.id);
       await refreshAll();

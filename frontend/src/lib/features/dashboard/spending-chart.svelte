@@ -62,15 +62,15 @@
   }
 </script>
 
-<Card class="flex flex-col gap-3 p-5">
+<Card class="flex h-full flex-col gap-3 overflow-auto p-5">
   <div class="flex flex-wrap items-center justify-between gap-2">
     <h2 class="font-bold">Spending by category over time</h2>
     <Segmented label="Range" options={RANGES} bind:value={range} />
   </div>
 
-  <WidgetStatus {resource} class="h-80">
+  <WidgetStatus {resource} class="flex min-h-64 flex-1 flex-col">
     {#if !history}
-      <p class="text-muted-foreground flex h-80 items-center justify-center text-sm">
+      <p class="text-muted-foreground flex flex-1 items-center justify-center text-sm">
         No spending in {currency} in this time.
       </p>
     {:else}
@@ -84,8 +84,9 @@
         {/each}
       </ul>
 
-      <div class="flex gap-2">
-        <div class="text-muted-foreground relative h-72 w-8 text-xs" aria-hidden="true">
+      <div class="flex min-h-52 flex-1 gap-2">
+        <!-- The space below is the row of dates beside it. -->
+        <div class="text-muted-foreground relative mb-6 w-8 text-xs" aria-hidden="true">
           {#each ticks as tick (tick)}
             <span class="absolute right-0 translate-y-1/2" style:bottom="{(tick / top) * 100}%">
               {compact.format(tick)}
@@ -93,12 +94,12 @@
           {/each}
         </div>
 
-        <div class="relative min-w-0 flex-1" bind:clientWidth={width}>
-          <div class="relative h-72">
+        <div class="relative flex min-w-0 flex-1 flex-col" bind:clientWidth={width}>
+          <div class="relative flex-1">
             {#each ticks as tick (tick)}
               <div class="absolute inset-x-0 border-t" style:bottom="{(tick / top) * 100}%"></div>
             {/each}
-            <div class="relative flex h-full" role="group" aria-label="Spending per {bucketSize}">
+            <div class="absolute inset-0 flex" role="group" aria-label="Spending per {bucketSize}">
               {#each bars as bar, index (bar.date)}
                 <button
                   type="button"

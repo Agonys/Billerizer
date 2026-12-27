@@ -1,9 +1,5 @@
-import {
-  bucketDates,
-  lastMonthToDate,
-  monthsBefore,
-  periodOf,
-} from './range.js';
+import { monthsBefore } from '../common/dates.js';
+import { bucketDates, lastMonthToDate, periodOf } from './range.js';
 
 describe('periodOf', () => {
   // A Tuesday.

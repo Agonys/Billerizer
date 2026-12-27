@@ -7,6 +7,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { CategoriesModule } from './categories/categories.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
 import { ImportsModule } from './imports/imports.module.js';
+import { RecurringPaymentsModule } from './recurring-payments/recurring-payments.module.js';
 import { TransactionsModule } from './transactions/transactions.module.js';
 
 @Module({
@@ -24,6 +25,7 @@ import { TransactionsModule } from './transactions/transactions.module.js';
     CategoriesModule,
     TransactionsModule,
     ImportsModule,
+    RecurringPaymentsModule,
     DashboardModule,
   ],
 })

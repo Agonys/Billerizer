@@ -83,6 +83,17 @@ Four read-only endpoints under `/api/dashboard`: `summary`, `balance-history`,
 current balance stops at today. `summary` compares this month so far with last month up to the same
 day (`comparedPeriod`), or with all of it on the last day of a month. Transfers between your own accounts count like other transactions.
 
+### Recurring payments
+
+`/api/recurring-payments` holds the bills that are due every month, always money out. A month without
+a payment's day uses its last one. `GET /api/dashboard/calendar?month=YYYY-MM` tells which are paid,
+upcoming or overdue, with totals per currency.
+
+A transaction of any account pays a payment when it has the same category and currency, is within 10%
+of the amount and is booked at most 5 days before or after the due date. It pays one payment at most;
+the closest dates are paired first. A payment without a category (it was deleted) takes uncategorised
+transactions. Inactive payments are left out, and so are unpaid months from before a payment was added.
+
 ### Importing from your bank
 
 Alior Bank is supported. On its website, open the account's history with the developer tools on the
@@ -124,7 +135,7 @@ past imports, and `DELETE /api/imports/:id` undoes one.
 
 ### Your data
 
-Accounts, categories and transactions belong to the user who created them; nobody else can see or
+Accounts, categories, transactions and recurring payments belong to the user who created them; nobody else can see or
 change them. To fill your own user with made-up data, sign in once and then run:
 
 ```bash

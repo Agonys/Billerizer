@@ -57,62 +57,70 @@
   const money = (amount: string) => formatMoney(withoutSign(amount), currency);
 </script>
 
-<Card class="flex flex-col gap-3 p-5">
+<Card class="@container/card flex h-full flex-col gap-3 overflow-auto p-5">
   <div class="flex flex-wrap items-center justify-between gap-2">
     <h2 class="font-bold">Spending distribution</h2>
     <Segmented label="Range" options={RANGES} bind:value={range} />
   </div>
 
-  <WidgetStatus {resource} class="h-64">
+  <WidgetStatus
+    {resource}
+    class="flex min-h-56 flex-1 flex-col gap-3 @lg/card:flex-row @lg/card:items-stretch"
+  >
     {#if !spending || !resource.data}
-      <p class="text-muted-foreground flex h-64 items-center justify-center text-sm">
+      <p class="text-muted-foreground flex flex-1 items-center justify-center text-sm">
         No spending in {currency} in this time.
       </p>
     {:else}
-      <div class="relative">
-        <div class="@container relative mx-auto aspect-square w-full max-w-60">
-          <svg viewBox="0 0 100 100" class="size-full" aria-hidden="true">
-            {#each slices as slice (slice.key)}
-              <circle
-                class={[
-                  'fill-none transition-opacity',
-                  slice.look.stroke,
-                  active && active !== slice.key && 'opacity-40',
-                ]}
-                cx="50"
-                cy="50"
-                r={RADIUS}
-                stroke-width="16"
-                pathLength="100"
-                stroke-dasharray="{Math.max(0, slice.share - GAP)} 100"
-                stroke-dashoffset={-slice.start}
-                transform="rotate(-90 50 50)"
-                role="presentation"
-                onpointerenter={() => (active = slice.key)}
-                onpointerleave={() => (active = undefined)}
-              />
-            {/each}
-            {#each slices as slice (slice.key)}
-              {#if slice.share >= 10}
-                <text
-                  class="fill-background pointer-events-none text-[4.5px] font-bold"
-                  x={slice.x}
-                  y={slice.y}
-                  text-anchor="middle"
-                  dominant-baseline="central"
-                >
-                  {slice.percentText}
-                </text>
-              {/if}
-            {/each}
-          </svg>
-          <div
-            class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
-          >
-            <span class="text-muted-foreground text-xs">
-              {formatDays(resource.data.from, resource.data.to)}
-            </span>
-            <span class="text-[7.5cqw] font-bold tabular-nums">{money(spending.total)}</span>
+      <!-- The donut is as big as the room allows, up to its largest size. -->
+      <div class="@container-size relative min-h-36 flex-[1_1_15rem] @lg/card:flex-1">
+        <div class="flex size-full items-center justify-center">
+          <div class="@container relative size-[min(100cqw,100cqh,15rem)]">
+            <svg viewBox="0 0 100 100" class="size-full" aria-hidden="true">
+              {#each slices as slice (slice.key)}
+                <circle
+                  class={[
+                    'fill-none transition-opacity',
+                    slice.look.stroke,
+                    active && active !== slice.key && 'opacity-40',
+                  ]}
+                  cx="50"
+                  cy="50"
+                  r={RADIUS}
+                  stroke-width="16"
+                  pathLength="100"
+                  stroke-dasharray="{Math.max(0, slice.share - GAP)} 100"
+                  stroke-dashoffset={-slice.start}
+                  transform="rotate(-90 50 50)"
+                  role="presentation"
+                  onpointerenter={() => (active = slice.key)}
+                  onpointerleave={() => (active = undefined)}
+                />
+              {/each}
+              {#each slices as slice (slice.key)}
+                {#if slice.share >= 10}
+                  <text
+                    class="fill-background pointer-events-none text-[4.5px] font-bold @max-[11rem]:hidden"
+                    x={slice.x}
+                    y={slice.y}
+                    text-anchor="middle"
+                    dominant-baseline="central"
+                  >
+                    {slice.percentText}
+                  </text>
+                {/if}
+              {/each}
+            </svg>
+            <div
+              class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
+            >
+              <span class="text-muted-foreground text-xs">
+                {formatDays(resource.data.from, resource.data.to)}
+              </span>
+              <span class="text-[max(0.75rem,7.5cqw)] font-bold tabular-nums">
+                {money(spending.total)}
+              </span>
+            </div>
           </div>
         </div>
         {#if hovered}
@@ -126,7 +134,9 @@
         {/if}
       </div>
 
-      <ul class="mt-3 flex flex-col">
+      <ul
+        class="flex max-h-48 min-h-20 shrink flex-col overflow-y-auto @lg/card:max-h-full @lg/card:flex-1 @lg/card:self-center"
+      >
         {#each slices as slice (slice.key)}
           <li
             class={[
@@ -138,7 +148,7 @@
           >
             <span class={['size-2.5 shrink-0 rounded-full', slice.look.fill]}></span>
             <span class="min-w-0 flex-1 truncate">{slice.look.label}</span>
-            <span class="text-muted-foreground w-10 text-right tabular-nums">
+            <span class="text-muted-foreground hidden w-10 text-right tabular-nums @3xs/card:block">
               {slice.percentText}
             </span>
             <span class="min-w-20 text-right tabular-nums">{money(slice.amount)}</span>

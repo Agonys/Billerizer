@@ -30,21 +30,24 @@
     { value: 'out', label: 'Out −' },
   ] as const;
 
+  // More than fit at first: a taller widget shows more, and the list scrolls.
+  const COUNT = 15;
+
   let direction = $state<(typeof DIRECTIONS)[number]['value']>('');
 
   const resource = createResource(() => {
     void version;
-    return listLatest({ accountId, direction: direction || undefined }, 5);
+    return listLatest({ accountId, direction: direction || undefined }, COUNT);
   });
 </script>
 
-<Card class="flex flex-col gap-3 p-5">
+<Card class="@container flex h-full flex-col gap-3 overflow-hidden p-5">
   <div class="flex flex-wrap items-center justify-between gap-2">
     <h2 class="font-bold">Recent</h2>
     <Segmented label="Direction" options={DIRECTIONS} bind:value={direction} />
   </div>
 
-  <WidgetStatus {resource} class="h-64">
+  <WidgetStatus {resource} class="min-h-24 grow basis-64 overflow-y-auto">
     <ul class="flex flex-col gap-1">
       {#each resource.data ?? [] as transaction (transaction.id)}
         {const account = $derived(accounts.find(({ id }) => id === transaction.accountId))}
@@ -52,7 +55,7 @@
         {const isIn = $derived(!transaction.amount.startsWith('-'))}
         <li class="flex items-center gap-3 py-1">
           <span
-            class="bg-muted relative flex size-9 shrink-0 items-center justify-center rounded-lg"
+            class="bg-muted relative hidden size-9 shrink-0 items-center justify-center rounded-lg @[14rem]:flex"
           >
             <span class={['absolute inset-0 rounded-lg opacity-15', dot.fill]}></span>
             {#if isIn}

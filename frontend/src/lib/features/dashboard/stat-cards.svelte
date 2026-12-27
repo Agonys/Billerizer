@@ -1,4 +1,4 @@
-<!-- Balance, money out, money in and the number of transactions, in one currency. -->
+<!-- Balance, money out, money in, the number of transactions and what is still due, in one currency. -->
 <script lang="ts">
   import type { Schemas } from '@billerizer/api-client';
   import { formatDay, formatDays, formatPart, today } from '#lib/shared/dates.ts';
@@ -7,6 +7,7 @@
   import { loadBalanceHistory, loadMonthlyFlows } from './api.ts';
   import { monthlyHistory } from './history.ts';
   import StatCard from './stat-card.svelte';
+  import UpcomingCard from './upcoming-card.svelte';
 
   interface Props {
     figures: Schemas['CurrencySummaryResponse'];
@@ -56,8 +57,12 @@
   {/if}
 {/snippet}
 
-<div class="@container">
-  <div class="grid gap-4 @lg:grid-cols-2 @5xl:grid-cols-4">
+<!-- Fills its widget: five across, fewer only where the dashboard stacks its widgets. -->
+<div class="@container/stats h-full">
+  <!-- With two or three across, the last card takes the room that would stay empty. -->
+  <div
+    class="grid h-full auto-rows-fr gap-2 @sm/stats:grid-cols-2 @sm/stats:*:last:col-span-2 @xl/stats:grid-cols-3 @3xl/stats:grid-cols-5 @3xl/stats:*:last:col-span-1 @6xl/stats:gap-4"
+  >
     <StatCard
       title={account ? `Balance, ${account.name}` : 'Balance, all accounts'}
       value={money(figures.balance)}
@@ -117,5 +122,7 @@
         {#if history}{history.count.at(-1)} in {month}{:else}&nbsp;{/if}
       {/snippet}
     </StatCard>
+
+    <UpcomingCard currency={figures.currency} {version} />
   </div>
 </div>

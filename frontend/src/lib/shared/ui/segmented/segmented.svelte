@@ -10,7 +10,7 @@
   let { label, options, value = $bindable() }: Props = $props();
 </script>
 
-<div class="flex gap-0.5" role="group" aria-label={label}>
+<div class="flex flex-wrap gap-0.5" role="group" aria-label={label}>
   {#each options as option (option.value)}
     <button
       type="button"

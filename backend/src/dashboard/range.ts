@@ -1,3 +1,5 @@
+import { addDays, monthsBefore } from '../common/dates.js';
+
 export const RANGES = ['month', '1m', '3m', '6m', '1y', '3y', 'all'] as const;
 export const BUCKETS = ['day', 'week', 'month'] as const;
 
@@ -82,22 +84,6 @@ export const startOfMonth = (date: string) => `${date.slice(0, 7)}-01`;
 
 export const startOfYear = (date: string) => `${date.slice(0, 4)}-01-01`;
 
-export function addDays(date: string, days: number): string {
-  const result = new Date(`${date}T00:00:00Z`);
-  result.setUTCDate(result.getUTCDate() + days);
-  return toIsoDate(result);
-}
-
-/** The same day some months earlier, or the last day of a shorter month. */
-export function monthsBefore(date: string, months: number): string {
-  const [year, month, day] = date.split('-').map(Number);
-  // Day 0 is the last day of the month before.
-  const lastDay = new Date(Date.UTC(year, month - months, 0)).getUTCDate();
-  return toIsoDate(
-    new Date(Date.UTC(year, month - 1 - months, Math.min(day, lastDay))),
-  );
-}
-
 function startOfBucket(date: string, bucket: Bucket): string {
   if (bucket === 'day') return date;
   if (bucket === 'month') return startOfMonth(date);
@@ -105,5 +91,3 @@ function startOfBucket(date: string, bucket: Bucket): string {
   const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
   return addDays(date, -((weekday + 6) % 7));
 }
-
-const toIsoDate = (date: Date) => date.toISOString().slice(0, 10);

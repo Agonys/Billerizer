@@ -683,6 +683,179 @@
         ]
       }
     },
+    "/api/recurring-payments": {
+      "get": {
+        "operationId": "RecurringPaymentsController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecurringPaymentResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "RecurringPayments"
+        ]
+      },
+      "post": {
+        "operationId": "RecurringPaymentsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRecurringPaymentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurringPaymentResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "RecurringPayments"
+        ]
+      }
+    },
+    "/api/recurring-payments/{id}": {
+      "get": {
+        "operationId": "RecurringPaymentsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurringPaymentResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "RecurringPayments"
+        ]
+      },
+      "patch": {
+        "operationId": "RecurringPaymentsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRecurringPaymentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurringPaymentResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "RecurringPayments"
+        ]
+      },
+      "delete": {
+        "operationId": "RecurringPaymentsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "RecurringPayments"
+        ]
+      }
+    },
+    "/api/dashboard/calendar": {
+      "get": {
+        "operationId": "DashboardController_calendar",
+        "parameters": [
+          {
+            "name": "month",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Dashboard"
+        ]
+      }
+    },
     "/api/dashboard/summary": {
       "get": {
         "operationId": "DashboardController_summary",
@@ -1373,6 +1546,227 @@
           "total",
           "page",
           "pageSize"
+        ]
+      },
+      "RecurringPaymentResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "string",
+            "nullable": true
+          },
+          "currency": {
+            "type": "string"
+          },
+          "expectedAmount": {
+            "type": "string"
+          },
+          "dayOfMonth": {
+            "type": "number"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "categoryId",
+          "currency",
+          "expectedAmount",
+          "dayOfMonth",
+          "isActive",
+          "createdAt"
+        ]
+      },
+      "CreateRecurringPaymentDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "expectedAmount": {
+            "type": "string"
+          },
+          "dayOfMonth": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "categoryId",
+          "currency",
+          "expectedAmount",
+          "dayOfMonth"
+        ]
+      },
+      "UpdateRecurringPaymentDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "expectedAmount": {
+            "type": "string"
+          },
+          "dayOfMonth": {
+            "type": "number"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PaidByResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          },
+          "bookedOn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "accountId",
+          "amount",
+          "bookedOn"
+        ]
+      },
+      "CalendarPaymentResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "paid",
+              "upcoming",
+              "overdue"
+            ],
+            "type": "string"
+          },
+          "transaction": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaidByResponse"
+              }
+            ]
+          },
+          "paymentId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "string",
+            "nullable": true
+          },
+          "currency": {
+            "type": "string"
+          },
+          "expectedAmount": {
+            "type": "string"
+          },
+          "dueOn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "transaction",
+          "paymentId",
+          "name",
+          "categoryId",
+          "currency",
+          "expectedAmount",
+          "dueOn"
+        ]
+      },
+      "CalendarTotalsResponse": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "paid": {
+            "type": "string"
+          },
+          "upcoming": {
+            "type": "string"
+          },
+          "overdue": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "paid",
+          "upcoming",
+          "overdue"
+        ]
+      },
+      "CalendarResponse": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CalendarPaymentResponse"
+            }
+          },
+          "totals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CalendarTotalsResponse"
+            }
+          }
+        },
+        "required": [
+          "month",
+          "payments",
+          "totals"
         ]
       },
       "ComparedPeriodResponse": {

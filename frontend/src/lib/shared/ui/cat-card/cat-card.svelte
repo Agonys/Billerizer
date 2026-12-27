@@ -24,9 +24,11 @@
 </script>
 
 {#if finding}
-  <section aria-label="Cheetos says" class={className}>
-    <img src="/cheetos-peek.svg" alt="" class="relative mr-6 ml-auto block w-40" />
-    <Card class="border-primary flex flex-col gap-3 border-t-3 p-5">
+  <section aria-label="Cheetos says" class={['flex flex-col', className]}>
+    <img src="/cheetos-peek.svg" alt="" class="relative mr-6 ml-auto block w-40 shrink-0" />
+    <Card
+      class="border-primary flex min-h-0 flex-1 flex-col gap-3 overflow-auto border-t-3 p-5 *:shrink-0"
+    >
       <div class="flex items-start justify-between gap-3">
         <h2 class="text-base font-bold break-words">{finding.title}</h2>
         {#if findings.length > 1}

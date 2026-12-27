@@ -1,7 +1,7 @@
 # <img src="docs/brand/logo.svg" alt="" width="32" height="32"> Billerizer
 
 A personal finance tracker. Early work in progress: the web app has Google sign-in, accounts,
-categories, transactions and bank file import.
+categories, transactions, bank file import and recurring payments with a calendar.
 
 NestJS, PostgreSQL and Drizzle, with a SvelteKit app.
 

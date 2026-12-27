@@ -37,7 +37,11 @@
 
 <div class={['relative mr-1 h-8', className]} role="img" aria-label={label}>
   {#if points.length > 1 && last}
-    <svg viewBox="0 0 100 32" preserveAspectRatio="none" class="size-full overflow-visible">
+    <svg
+      viewBox="0 0 100 32"
+      preserveAspectRatio="none"
+      class="absolute inset-0 size-full overflow-visible"
+    >
       <path
         d={path}
         fill="none"

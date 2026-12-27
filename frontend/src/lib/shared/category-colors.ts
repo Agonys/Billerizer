@@ -25,3 +25,16 @@ export const CATEGORY_STROKES = {
   pink: 'stroke-pink-400',
   slate: 'stroke-slate-400',
 } satisfies Record<Schemas['CategoryResponse']['color'], string>;
+
+/** The same swatches for the ring of something that has not happened yet. */
+export const CATEGORY_BORDERS = {
+  red: 'border-red-400',
+  orange: 'border-orange-400',
+  amber: 'border-amber-300',
+  green: 'border-green-400',
+  teal: 'border-teal-400',
+  blue: 'border-blue-400',
+  violet: 'border-violet-400',
+  pink: 'border-pink-400',
+  slate: 'border-slate-400',
+} satisfies Record<Schemas['CategoryResponse']['color'], string>;

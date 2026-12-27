@@ -1,2 +1,3 @@
-/** Today in the server's time zone, as YYYY-MM-DD. */
-export const today = () => new Intl.DateTimeFormat('en-CA').format(new Date());
+/** Today, or the day of `moment`, in the server's time zone, as YYYY-MM-DD. */
+export const today = (moment = new Date()) =>
+  new Intl.DateTimeFormat('en-CA').format(moment);

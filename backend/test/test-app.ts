@@ -20,7 +20,7 @@ export async function createTestApp({ keepData = false } = {}) {
   const db = app.get<Database>(getDrizzleToken());
   if (!keepData) {
     await db.execute(sql`
-      truncate transactions, import_batches, accounts, categories,
+      truncate recurring_payments, transactions, import_batches, accounts, categories,
         users, sessions, user_identities, verifications
     `);
   }

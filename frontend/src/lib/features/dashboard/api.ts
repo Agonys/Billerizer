@@ -52,6 +52,13 @@ export async function loadMonthlyFlows(accountId?: string) {
   return unwrap(await api.GET('/api/dashboard/monthly-flows', { params: { query } }));
 }
 
+/** The recurring payments of a month, given as any day of it. They are of all accounts. */
+export async function loadPaymentCalendar(date: string) {
+  const query = { month: date.slice(0, 7) };
+
+  return unwrap(await api.GET('/api/dashboard/calendar', { params: { query } }));
+}
+
 export async function loadDailyTotals(from: string, to: string, accountId?: string) {
   const query = { from, to, accountId };
 

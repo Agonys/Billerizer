@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
+import { monthsBefore } from '../common/dates.js';
 import { today } from '../common/today.js';
 import type { Database } from '../database/database.js';
 import { dailyTotals, monthlyFlows } from './activity.queries.js';
@@ -18,7 +19,6 @@ import type { Scope } from './query-scope.js';
 import {
   bucketDates,
   lastMonthToDate,
-  monthsBefore,
   periodOf,
   startOfMonth,
   startOfYear,

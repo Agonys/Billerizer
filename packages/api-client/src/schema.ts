@@ -180,6 +180,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/recurring-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["RecurringPaymentsController_findAll"];
+        put?: never;
+        post: operations["RecurringPaymentsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recurring-payments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["RecurringPaymentsController_findOne"];
+        put?: never;
+        post?: never;
+        delete: operations["RecurringPaymentsController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["RecurringPaymentsController_update"];
+        trace?: never;
+    };
+    "/api/dashboard/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_calendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/dashboard/summary": {
         parameters: {
             query?: never;
@@ -392,6 +440,63 @@ export interface components {
             total: number;
             page: number;
             pageSize: number;
+        };
+        RecurringPaymentResponse: {
+            id: string;
+            name: string;
+            categoryId: string | null;
+            currency: string;
+            expectedAmount: string;
+            dayOfMonth: number;
+            isActive: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CreateRecurringPaymentDto: {
+            name: string;
+            /** Format: uuid */
+            categoryId: string;
+            currency: string;
+            expectedAmount: string;
+            dayOfMonth: number;
+        };
+        UpdateRecurringPaymentDto: {
+            name?: string;
+            /** Format: uuid */
+            categoryId?: string;
+            currency?: string;
+            expectedAmount?: string;
+            dayOfMonth?: number;
+            isActive?: boolean;
+        };
+        PaidByResponse: {
+            id: string;
+            title: string;
+            accountId: string;
+            amount: string;
+            bookedOn: string;
+        };
+        CalendarPaymentResponse: {
+            /** @enum {string} */
+            status: "paid" | "upcoming" | "overdue";
+            transaction: components["schemas"]["PaidByResponse"] | null;
+            paymentId: string;
+            name: string;
+            categoryId: string | null;
+            currency: string;
+            expectedAmount: string;
+            dueOn: string;
+        };
+        CalendarTotalsResponse: {
+            currency: string;
+            paid: string;
+            upcoming: string;
+            overdue: string;
+        };
+        CalendarResponse: {
+            month: string;
+            payments: components["schemas"]["CalendarPaymentResponse"][];
+            totals: components["schemas"]["CalendarTotalsResponse"][];
         };
         ComparedPeriodResponse: {
             from: string;
@@ -969,6 +1074,134 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    RecurringPaymentsController_findAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringPaymentResponse"][];
+                };
+            };
+        };
+    };
+    RecurringPaymentsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRecurringPaymentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringPaymentResponse"];
+                };
+            };
+        };
+    };
+    RecurringPaymentsController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringPaymentResponse"];
+                };
+            };
+        };
+    };
+    RecurringPaymentsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RecurringPaymentsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRecurringPaymentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringPaymentResponse"];
+                };
+            };
+        };
+    };
+    DashboardController_calendar: {
+        parameters: {
+            query: {
+                month: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarResponse"];
+                };
             };
         };
     };

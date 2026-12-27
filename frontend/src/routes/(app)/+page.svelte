@@ -1,12 +1,17 @@
-<!-- The dashboard. Each widget loads what it shows and fits whatever width it is given. -->
+<!-- The dashboard. Each widget loads what it shows and fits whatever size it is given. -->
 <script lang="ts">
+  import Check from '@lucide/svelte/icons/check';
+  import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
+  import { refreshAll } from '$app/navigation';
   import Calendar from '#lib/features/dashboard/calendar.svelte';
   import { findCurrency, selectCurrency } from '#lib/features/dashboard/currency.svelte.ts';
+  import DashboardGrid from '#lib/features/dashboard/dashboard-grid.svelte';
   import Distribution from '#lib/features/dashboard/distribution.svelte';
   import { buildFindings } from '#lib/features/dashboard/findings.ts';
   import RecentTransactions from '#lib/features/dashboard/recent-transactions.svelte';
   import SpendingChart from '#lib/features/dashboard/spending-chart.svelte';
   import StatCards from '#lib/features/dashboard/stat-cards.svelte';
+  import PaymentDialog from '#lib/features/recurring-payments/payment-dialog.svelte';
   import { DEFAULT_FILTERS, listHref } from '#lib/features/transactions/filters.ts';
   import { openNewTransaction } from '#lib/features/transactions/new-transaction.svelte.ts';
   import { today } from '#lib/shared/dates.ts';
@@ -19,9 +24,15 @@
 
   let { data }: PageProps = $props();
 
+  let isEditing = $state(false);
+  let isNarrow = $state(false);
+  let grid = $state<DashboardGrid>();
+
   const summary = $derived(data.accountSummary);
   const figures = $derived(findCurrency(summary));
   const accountId = $derived(data.selectedAccount?.id);
+  /** The day of the calendar a new recurring payment starts with. */
+  let newPaymentDate = $state<string>();
   const currencyOptions = $derived(
     summary.currencies.map(({ currency }) => ({ value: currency, label: currency })),
   );
@@ -40,16 +51,33 @@
 
 <PageHeader title="Dashboard">
   {#snippet actions()}
-    {#if figures && currencyOptions.length > 1}
-      <div class="flex items-center gap-2">
-        <span class="text-muted-foreground text-xs">Totals in</span>
-        <Segmented
-          label="Currency of the totals"
-          options={currencyOptions}
-          bind:value={() => figures.currency, selectCurrency}
-        />
-      </div>
-    {/if}
+    <div class="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+      {#if figures && currencyOptions.length > 1}
+        <div class="flex items-center gap-2">
+          <span class="text-muted-foreground text-xs">Totals in</span>
+          <Segmented
+            label="Currency of the totals"
+            options={currencyOptions}
+            bind:value={() => figures.currency, selectCurrency}
+          />
+        </div>
+      {/if}
+      {#if figures && !isNarrow}
+        {#if isEditing}
+          <span class="text-muted-foreground text-xs">
+            Drag a widget by its handle, resize it from any edge or corner.
+          </span>
+          <div class="flex gap-2">
+            <Button variant="ghost" onclick={() => grid?.reset()}>Reset</Button>
+            <Button onclick={() => (isEditing = false)}><Check /> Done</Button>
+          </div>
+        {:else}
+          <Button variant="secondary" onclick={() => (isEditing = true)}>
+            <LayoutDashboard /> Edit layout
+          </Button>
+        {/if}
+      {/if}
+    </div>
   {/snippet}
 </PageHeader>
 
@@ -61,41 +89,65 @@
     </div>
   </EmptyState>
 {:else}
-  <StatCards
-    {figures}
-    comparedPeriod={summary.comparedPeriod}
-    account={data.selectedAccount}
-    version={summary}
-  />
+  {#snippet stats()}
+    <StatCards
+      {figures}
+      comparedPeriod={summary.comparedPeriod}
+      account={data.selectedAccount}
+      version={summary}
+    />
+  {/snippet}
+  {#snippet chart()}
+    <SpendingChart currency={figures.currency} {accountId} version={summary} />
+  {/snippet}
+  {#snippet cat()}
+    <CatCard {findings} class="h-full" />
+  {/snippet}
+  {#snippet distribution()}
+    <Distribution currency={figures.currency} {accountId} version={summary} />
+  {/snippet}
+  {#snippet calendar()}
+    <Calendar
+      accounts={data.accounts}
+      categories={data.categories}
+      {accountId}
+      version={summary}
+      onadd={openNewTransaction}
+      onaddpayment={(date) => (newPaymentDate = date)}
+    />
+  {/snippet}
+  {#snippet recent()}
+    <RecentTransactions
+      accounts={data.accounts}
+      categories={data.categories}
+      {accountId}
+      allHref={listHref(DEFAULT_FILTERS)}
+      version={summary}
+    />
+  {/snippet}
 
-  <div class="@container">
-    <div class="grid items-start gap-4 @4xl:grid-cols-[minmax(0,1fr)_21rem]">
-      <div class="flex min-w-0 flex-col gap-4">
-        <SpendingChart currency={figures.currency} {accountId} version={summary} />
-        <!-- Side by side when both have room; the donut takes it all if the cat has nothing. -->
-        <div class="flex flex-wrap items-start gap-4">
-          <CatCard {findings} class="min-w-0 flex-[1_1_20rem]" />
-          <div class="min-w-0 flex-[1_1_18rem]">
-            <Distribution currency={figures.currency} {accountId} version={summary} />
-          </div>
-        </div>
-      </div>
-      <div class="flex min-w-0 flex-col gap-4">
-        <Calendar
-          accounts={data.accounts}
-          categories={data.categories}
-          {accountId}
-          version={summary}
-          onadd={openNewTransaction}
-        />
-        <RecentTransactions
-          accounts={data.accounts}
-          categories={data.categories}
-          {accountId}
-          allHref={listHref(DEFAULT_FILTERS)}
-          version={summary}
-        />
-      </div>
-    </div>
-  </div>
+  <DashboardGrid
+    bind:this={grid}
+    bind:isNarrow
+    {isEditing}
+    userId={data.user.id}
+    widgets={{
+      stats,
+      chart,
+      cat: findings.length > 0 ? cat : undefined,
+      distribution,
+      calendar,
+      recent,
+    }}
+  />
+{/if}
+
+{#if newPaymentDate}
+  <PaymentDialog
+    categories={data.categories}
+    currency={data.selectedAccount?.currency ?? figures?.currency}
+    dayOfMonth={Number(newPaymentDate.slice(8))}
+    onsaved={refreshAll}
+    onclose={() => (newPaymentDate = undefined)}
+  />
 {/if}

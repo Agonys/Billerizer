@@ -1,6 +1,11 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { CurrentUserId } from '../common/current-user.decorator.js';
 import {
+  CalendarQuery,
+  CalendarResponse,
+} from '../recurring-payments/calendar.dto.js';
+import { CalendarService } from '../recurring-payments/calendar.service.js';
+import {
   DashboardQuery,
   DaysQuery,
   RangeQuery,
@@ -17,7 +22,19 @@ import { DashboardService } from './dashboard.service.js';
 
 @Controller('dashboard')
 export class DashboardController {
-  constructor(private readonly dashboard: DashboardService) {}
+  constructor(
+    private readonly dashboard: DashboardService,
+    private readonly payments: CalendarService,
+  ) {}
+
+  /** The recurring payments of one month, from all accounts. */
+  @Get('calendar')
+  calendar(
+    @CurrentUserId() userId: string,
+    @Query() query: CalendarQuery,
+  ): Promise<CalendarResponse> {
+    return this.payments.month(userId, query.month);
+  }
 
   @Get('summary')
   summary(

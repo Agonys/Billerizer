@@ -22,7 +22,7 @@
     <span class="sr-only">Loading</span>
   </div>
 {:else}
-  <div class={['transition-opacity', resource.isLoading && 'opacity-60']}>
+  <div class={['transition-opacity', resource.isLoading && 'opacity-60', className]}>
     {@render children()}
   </div>
 {/if}
